@@ -4,7 +4,7 @@
 
 **Status:** ready
 **Size:** M
-**Depends on:** `After #23
+**Depends on:** `After #23`
 
 ## Task
 
