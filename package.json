@@ -1,0 +1,24 @@
+{
+  "name": "hydra-ts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone Hydra node in TypeScript (hydra-node 2.5.0 protocol port)",
+  "module": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "typecheck": "bun x tsc --noEmit -p tsconfig.json",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@harmoniclabs/buildooor": "0.3.0",
+    "@harmoniclabs/cardano-ledger-ts": "0.6.1",
+    "@harmoniclabs/cbor": "2.1.0",
+    "@harmoniclabs/crypto": "0.3.2",
+    "@harmoniclabs/ouroboros-miniprotocols-ts": "0.0.6-dev0",
+    "@harmoniclabs/plutus-data": "2.1.1",
+    "@harmoniclabs/plutus-machine": "3.1.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0"
+  }
+}
