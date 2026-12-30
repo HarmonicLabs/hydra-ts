@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** S
 **Depends on:** `After #01`
 
@@ -42,3 +42,5 @@ Must not touch: contracts/**, conformance/vectors/**.
 ## Decisions for the human
 
 None open — SPEC.md is the contract; raise needs-decision with evidence if anything contradicts it.
+
+**Evidence:** gate `cfa97bd16a62ac2b` · CRS load 153 ms, 1.0 ms/point pure-JS → 32k decompress ≈ 32 s (needs WASM/FFI)
