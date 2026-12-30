@@ -1,0 +1,17 @@
+upstream: cardano-scaling/hydra
+commit: 343292628ec5f2b0c4306e108378cc46b906b525
+hydra-node: 2.5.0
+network protocol version: 2
+fetched: 2026-12-30
+source paths:
+  hydra-plutus/scripts/vHead.plutus
+  hydra-plutus/scripts/mHead.plutus
+  hydra-plutus/scripts/vCRS.plutus
+  hydra-plutus/plutus.json
+  hydra-plutus/trusted_setup.json
+  hydra-node/json-schemas/api.yaml
+  hydra-node/json-schemas/common.yaml
+  hydra-node/networks.json (2.5.0 slice only)
+  hydra-tx/golden/ReasonablySized (Tx ConwayEra).json -> golden/ReasonablySized-tx-conway.json
+  hydra-tx/genesis/protocol-parameters-dijkstra.json
+  LICENSE
