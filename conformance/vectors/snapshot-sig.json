@@ -86,7 +86,7 @@
     "decommitOutputsHash (encodeBytes)",
     "commitOutputsHash (encodeBytes)"
   ],
-  "method": "derived: Hydra.Tx.Snapshot.getSignableRepresentation at pinned commit using Hydra.Tx.Snapshot.Encoding (encodeBytes = Plutus Data CBOR of ByteString; encodeNumber = Plutus Data CBOR of Integer) and deterministic Ed25519 from keys.json",
+  "method": "derived: Hydra.Tx.Snapshot.getSignableRepresentation at pinned commit using Hydra.Tx.Snapshot.Encoding (encodeBytes = serialiseData ByteString; encodeNumber = serialiseData Integer) and deterministic Ed25519 from keys.json; preimage bytes built by the standalone reference encoder in conformance/vectors/reference.ts (cross-checked by vectors.test.ts against @harmoniclabs/plutus-data); no Haskell dumper on this host",
   "schema": "hydra-ts/vectors/1",
   "source": [
     "hydra-tx/src/Hydra/Tx/Snapshot.hs (getSignableRepresentation, decommitOutputsHash, commitOutputsHash)",

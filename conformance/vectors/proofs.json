@@ -194,7 +194,7 @@
     "hashCRSDatumBlake2b256Hex": "946bbd7ba78dcf035f680ffe2ee18a373cef11bc47b4c19db9492e913384004f",
     "source_points": "contracts/trusted_setup.json g2_monomial[0..29] (matches Hydra.Contract.KZGParameters.defaultItems = 30)"
   },
-  "method": "derived: Haskell Hydra.Tx.Accumulator.createMembershipProof = getPolyCommitOverG1 subset fullAcc crs (remove subset occurrences, then commit remaining roots) and createCRSG2Datum; computed with the slice-08 accumulator primitives and verified with @harmoniclabs/crypto BLS12-381 finalVerify",
+  "method": "derived: Haskell Hydra.Tx.Accumulator.createMembershipProof = getPolyCommitOverG1 subset fullAcc crs (remove subset occurrences, then commit remaining roots) and createCRSG2Datum; computed by the standalone conformance/vectors/reference.ts helpers (no src imports) and verified with @harmoniclabs/crypto BLS12-381 finalVerify; no Haskell dumper on this host (see README decisions)",
   "missing_element_case": {
     "expected_error_contains": "Element not found in accumulator",
     "fullElements": [

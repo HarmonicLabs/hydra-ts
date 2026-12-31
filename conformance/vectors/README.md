@@ -6,8 +6,10 @@ Later slices compare byte output against these files; the bytes never change aft
 (POLICY protects `conformance/vectors/`). Only slice 13 may append `ledger*.json` payload
 vectors and extend `SHA256SUMS`.
 
-Integrity: `SHA256SUMS` lists every JSON vector file under this directory (14 files, including
-`ref-harness/`). Verify from the repo root:
+Integrity: `SHA256SUMS` lists every JSON vector file under this directory (the 14 slice-03
+files, including `ref-harness/`). Slice 13 may append `conformance/vectors/ledger*.json` vectors
+and extend `SHA256SUMS`; appended ledger files are exempt from the row check below. Verify from
+the repo root:
 
 ```bash
 sha256sum -c conformance/vectors/SHA256SUMS
@@ -81,8 +83,11 @@ from `scripts/ref/upstream/`.
   tag pull denied). The ref harness therefore harvests only upstream hard-coded golden
   artifacts. `keys.json`, `snapshot-sig.json`, and `proofs.json` are deterministic derivations
   from the pinned Haskell source rules with the cross-checks above, **not** outputs of an
-  executed Haskell dumper. Exact missing input for a pure Haskell-oracle regeneration:
-  `ghc` + `cabal` (or `nix`) with `hydra-tx` dependencies at commit
+  executed Haskell dumper. Their bytes are computed by the standalone reference helpers in
+  `conformance/vectors/reference.ts` (only external `@harmoniclabs/crypto` /
+  `@harmoniclabs/plutus-data` primitives; no imports from `src/**`), and `vectors.test.ts`
+  re-checks the frozen bytes without importing `src/**` either. Exact missing input for a pure
+  Haskell-oracle regeneration: `ghc` + `cabal` (or `nix`) with `hydra-tx` dependencies at commit
   `343292628ec5f2b0c4306e108378cc46b906b525`, or a runnable `hydra-tx` binary built from that
   tree; target commands: `Hydra.Tx.Crypto.sign` over `Hydra.Tx.Snapshot.getSignableRepresentation`,
   `Hydra.Tx.Accumulator.createMembershipProof` / `createCRSG2Datum`, and

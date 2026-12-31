@@ -12,8 +12,9 @@ against bytes fixed before the code exists.
   Per-file generator commands and commits are tabulated in `conformance/vectors/README.md`.
 - Standing check: `bun run vectors:check` (runs `conformance/vectors.test.ts`).
 - Checksum check: `sha256sum -c conformance/vectors/SHA256SUMS` (from repo root).
-- `SHA256SUMS` covers every `.json` file under `conformance/vectors/` (14 files, including
-  `ref-harness/*`). `README.md`, `generate.ts`, and `SHA256SUMS` itself are not self-checksummed.
+- `SHA256SUMS` covers every `.json` file under `conformance/vectors/` (the 14 slice-03 files,
+  including `ref-harness/*`; slice 13 may append `ledger*.json` and extend `SHA256SUMS`).
+  `README.md`, `generate.ts`, `reference.ts`, and `SHA256SUMS` itself are not self-checksummed.
 
 ## Layout and file contracts
 
@@ -216,9 +217,10 @@ lists byte counts/sha256 of `api-json.json`, `cbor.json`, `commitments.json`, `l
    sample in `api.json` against the referenced schemas (with the ServerOutput overlay) and
    checks coverage/missing metadata;
 4. recomputes and verifies Hydra key fixtures/signatures, snapshot preimages/signatures, and
-   membership-proof bytes + pairing identity + CRS datum bytes;
-5. checks `conformance/vectors/README.md` names every vector file, the pinned commit, and a
-   generator command for each row.
+   membership-proof bytes + pairing identity + CRS datum bytes using the standalone
+   `conformance/vectors/reference.ts` helpers (no `src/**` imports);
+5. checks `conformance/vectors/README.md` names every slice-03 vector file, the pinned commit,
+   and a generator command for each row (future `ledger*.json` appended by slice 13 are exempt).
 
 ## Decisions / missing inputs (never hand-written expected bytes)
 
@@ -228,13 +230,17 @@ lists byte counts/sha256 of `api-json.json`, `cbor.json`, `commitments.json`, `l
   Haskell execution of `keys.json`/`snapshot-sig.json`/`proofs.json`: GHC+cabal (or nix)
   with `hydra-tx` dependencies at `343292628ec5f2b0c4306e108378cc46b906b525`, or a runnable
   `hydra-tx` binary built from that tree. Those files here are deterministic derivations from
-  the pinned source rules, cross-checked as follows:
+  the pinned source rules, computed by the standalone reference helpers in
+  `conformance/vectors/reference.ts` (external library primitives only; no `src/**` imports)
+  and cross-checked as follows:
   - key derivation matched the upstream CryptoSpec vkey prefix assertion;
   - Ed25519 signatures verified with `verifyEd25519Signature_sync`;
   - membership proofs verified with the on-chain pairing identity via
     `@harmoniclabs/crypto` `bls12_381_finalVerify`;
-  - snapshot preimage encoding follows `Hydra.Tx.Snapshot.Encoding` exactly and is verified by
-    signature verification.
+  - snapshot preimage is the deterministic serialiseData concatenation of the seven
+    `Hydra.Tx.Snapshot.Encoding` fields; Ed25519 verification proves the signature matches that
+    preimage, not conformance to Haskell's encoder (byte-exact conformance remains source-rule
+    derived pending a Haskell dumper).
 - **`ledger.json` applyTx/evaluateTx results** are the remaining vector class not generated
   here. Missing input: the same Haskell dumper or `hydra-tx` CLI; slice 13 is explicitly
   allowed to add `ledger*.json` vectors. Do not hand-write expected result bytes.

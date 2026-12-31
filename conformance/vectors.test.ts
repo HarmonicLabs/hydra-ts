@@ -1,9 +1,10 @@
 /**
  * Standing check for the frozen golden vector corpus (slice 03).
  *
- * `bun run vectors:check` runs this file. It only reads committed files under
- * conformance/vectors/ plus contracts/api.yaml and the vendored upstream lock; it must not be
- * run with a mutation of the vectors.
+ * `bun run vectors:check` runs this file. It reads committed files under conformance/vectors/
+ * (plus the independent conformance/vectors/reference.ts helpers, contracts/api.yaml and the
+ * vendored upstream lock); it never imports src/** and must not be run with a mutation of the
+ * vectors.
  */
 import { expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
@@ -26,14 +27,15 @@ import {
 } from "@harmoniclabs/crypto";
 import { DataB, DataI, DataList, dataToCbor } from "@harmoniclabs/plutus-data";
 import {
-  accumulatorSize,
-  build,
-  computeG1CommitmentBytes,
-  getAccumulatorHash,
-  removeElement,
-} from "../src/accumulator/accumulator";
-import { loadCRS } from "../src/accumulator/crs";
-import { polyFromRoots, scalarFromBytes } from "../src/accumulator/msm";
+  refAccSize,
+  refAccumulatorHash,
+  refBuild,
+  refCommitG1,
+  refLoadCrs,
+  refPolyFromRoots,
+  refRemove,
+  refScalarFromBytes,
+} from "./vectors/reference";
 
 const REPO_ROOT = join(import.meta.dir, "..");
 const VECTORS_DIR = join(import.meta.dir, "vectors");
@@ -86,10 +88,11 @@ function parseSha256Sums(): SumEntry[] {
 
 const JSON_FILES = listJsonFiles(VECTORS_DIR, "conformance/vectors").sort();
 const SUMS = parseSha256Sums();
+const REF_CRS = refLoadCrs();
 
 test("SHA256SUMS lists every vector JSON file exactly once and verifies via sha256sum -c", () => {
   expect(SUMS.map((e) => e.path).sort()).toEqual(JSON_FILES);
-  expect(SUMS.length).toBe(14);
+  expect(SUMS.length).toBe(JSON_FILES.length);
   for (const entry of SUMS) {
     const bytes = new Uint8Array(readFileSync(join(REPO_ROOT, entry.path)));
     expect(sha256Hex(bytes)).toBe(entry.hash);
@@ -173,8 +176,7 @@ test("snapshot signing preimages and Ed25519 signatures match vectors", () => {
   const doc = PARSED.get("conformance/vectors/snapshot-sig.json")!;
   const cases = doc.cases as JsonObject[];
   expect(cases.length).toBe(3);
-  const crs = loadCRS();
-  const emptyAccHash = getAccumulatorHash(build([]), crs);
+  const emptyAccHash = refAccumulatorHash(refBuild([]), REF_CRS);
   const emptyHashUTxO = sha2_256_sync(new Uint8Array());
   const emptyCommitHash = sha2_256_sync(emptyHashUTxO);
   for (const c of cases) {
@@ -231,35 +233,35 @@ function msmG2(scalars: readonly bigint[], crsG2: readonly Uint8Array[]): Uint8A
   return new Uint8Array(bls12_381_G2_compress(acc!));
 }
 
-test("membership proofs recompute, pairing identity holds, and CRS datum bytes match", () => {
+test("membership proofs recompute independently, pairing identity holds, and CRS datum bytes match", () => {
   const doc = PARSED.get("conformance/vectors/proofs.json")!;
-  const crs = loadCRS();
   const cases = doc.cases as JsonObject[];
   expect(cases.length).toBe(3);
   for (const c of cases) {
     const full = (c.fullElementsBytesHex as Json[]).map((x) => fromHex(String(x)));
     const subset = (c.subsetElementsBytesHex as Json[]).map((x) => fromHex(String(x)));
-    const fullAcc = build(full);
+    const fullAcc = refBuild(full);
     let remaining = fullAcc;
-    for (const element of subset) remaining = removeElement(remaining, element);
-    const fullCommit = computeG1CommitmentBytes(fullAcc, crs);
-    const proof = computeG1CommitmentBytes(remaining, crs);
+    for (const element of subset) remaining = refRemove(remaining, element);
+    const fullCommit = refCommitG1(fullAcc, REF_CRS);
+    const proof = refCommitG1(remaining, REF_CRS);
     expect(hex(fullCommit)).toBe(String(c.fullAccumulatorCommitmentG1CompressedHex));
     expect(hex(proof)).toBe(String(c.proofG1CompressedHex));
     expect(hex(proof)).toBe(String(c.proofBytesHex));
-    expect(Number(c.remainingElementCount)).toBe(accumulatorSize(remaining));
-    expect(Number(c.crsG1PointCount)).toBe(accumulatorSize(fullAcc) + 1);
-    const roots = subset.map((el) => scalarFromBytes(blake2b_224(el as any)));
-    const subsetPoly = polyFromRoots(roots);
-    const g2Base = bls12_381_G2_uncompress(crs.g2Monomial[0]! as any);
-    const g2Subset = bls12_381_G2_uncompress(msmG2(subsetPoly, crs.g2Monomial) as any);
+    expect(Number(c.remainingElementCount)).toBe(refAccSize(remaining));
+    expect(Number(c.crsG1PointCount)).toBe(refAccSize(fullAcc) + 1);
+    const roots = subset.map((el) => refScalarFromBytes(blake2b_224(el as any)));
+    const subsetPoly = refPolyFromRoots(roots);
+    const g2Base = bls12_381_G2_uncompress(REF_CRS.g2Monomial[0]! as any);
+    const g2Subset = bls12_381_G2_uncompress(msmG2(subsetPoly, REF_CRS.g2Monomial) as any);
     const lhs = bls12_381_millerLoop(bls12_381_G1_uncompress(fullCommit as any) as any, g2Base as any);
     const rhs = bls12_381_millerLoop(bls12_381_G1_uncompress(proof as any) as any, g2Subset as any);
     expect(bls12_381_finalVerify(lhs as any, rhs as any)).toBe(true);
   }
   const missing = doc.missing_element_case as JsonObject;
-  const fullAcc = build((missing.fullElementsBytesHex as Json[]).map((x) => fromHex(String(x))));
-  expect(fullAcc.map.has(hex(fromHex(String((missing.subsetElementsBytesHex as Json[])[0]!))))).toBe(false);
+  const fullAcc = refBuild((missing.fullElementsBytesHex as Json[]).map((x) => fromHex(String(x))));
+  const missingElement = fromHex(String((missing.subsetElementsBytesHex as Json[])[0]!));
+  expect(fullAcc.map.has(hex(missingElement))).toBe(false);
   expect(String(missing.expected_error_contains)).toContain("Element not found in accumulator");
 
   const datum = doc.crs_g2_datum as JsonObject;
@@ -449,7 +451,10 @@ test("api.json ClientInput/ServerOutput/Greetings samples validate against contr
   const apiDoc = PARSED.get("conformance/vectors/api.json")!;
   const overlay = apiDoc.server_output_envelope_overlay as JsonObject;
   const files = apiDoc.files as JsonObject[];
-  expect(files.length).toBe(55);
+  const upstreamLock = JSON.parse(
+    readFileSync(join(REPO_ROOT, "scripts", "ref", "upstream.lock.json"), "utf8"),
+  ) as { groups: Record<string, string[]> };
+  expect(files.length).toBe(upstreamLock.groups["api-json"]!.length);
 
   let clientCount = 0;
   let serverCount = 0;
@@ -511,6 +516,10 @@ test("conformance/vectors/README.md records every vector file, generator command
   const readme = readFileSync(join(VECTORS_DIR, "README.md"), "utf8");
   expect(readme).toContain(COMMIT);
   for (const rel of JSON_FILES) {
+    // Slice 13 is allowed to append ledger*.json vectors without touching this README;
+    // the original ledger.json still has its row and every other file must have one.
+    const futureLedgerAppend = rel !== "conformance/vectors/ledger.json" && /^conformance\/vectors\/ledger[^/]*\.json$/.test(rel);
+    if (futureLedgerAppend) continue;
     expect(readme).toContain(rel);
     const row = readme
       .split("\n")

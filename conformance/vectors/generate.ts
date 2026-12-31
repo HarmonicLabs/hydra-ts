@@ -37,17 +37,19 @@ import {
   signEd25519_sync,
   verifyEd25519Signature_sync,
 } from "@harmoniclabs/crypto";
-import { DataB, DataI, DataList, dataToCbor } from "@harmoniclabs/plutus-data";
+import { DataB, DataConstr, DataI, DataList, DataMap, dataToCbor, type Data } from "@harmoniclabs/plutus-data";
 import {
-  accumulatorSize,
-  build,
-  computeG1CommitmentBytes,
-  getAccumulatorHash,
-  removeElement,
-} from "../../src/accumulator/accumulator";
-import { loadCRS } from "../../src/accumulator/crs";
-import { utxoToElement } from "../../src/accumulator/element";
-import { polyFromRoots, scalarFromBytes } from "../../src/accumulator/msm";
+  refAccSize,
+  refAccumulatorHash,
+  refBuild,
+  refCommitG1,
+  refEncodeBytes,
+  refEncodeNumber,
+  refLoadCrs,
+  refPolyFromRoots,
+  refRemove,
+  refScalarFromBytes,
+} from "./reference";
 
 const ROOT = join(import.meta.dir, "..", "..");
 const VECTORS_DIR = join(ROOT, "conformance", "vectors");
@@ -99,6 +101,22 @@ function writeJson(name: string, value: Json): void {
 
 function readUpstream(rel: string): Uint8Array {
   return new Uint8Array(readFileSync(join(UPSTREAM_DIR, rel)));
+}
+
+function withoutCborRef(data: Data): Data {
+  if (data instanceof DataConstr) return new DataConstr(data.constr, data.fields.map(withoutCborRef));
+  if (data instanceof DataMap) {
+    return new DataMap(data.map.map((pair) => ({ fst: withoutCborRef(pair.fst), snd: withoutCborRef(pair.snd) })));
+  }
+  if (data instanceof DataList) return new DataList(data.list.map(withoutCborRef));
+  if (data instanceof DataB) return new DataB(data.bytes);
+  if (data instanceof DataI) return new DataI(data.int);
+  return data;
+}
+
+/** Independent element derivation: sha2_256 of canonical Plutus Data of TxOut V2. */
+function utxoToElement(txOut: TxOut): Uint8Array {
+  return sha2_256_sync(dataToCbor(withoutCborRef(txOut.toData("v2"))));
 }
 
 interface UpstreamFile {
@@ -326,12 +344,12 @@ writeJson("keys.json", keysDoc);
 // ---------------------------------------------------------------------------
 function encodeBytes(bytes: Uint8Array): Uint8Array {
   // Hydra.Tx.Snapshot.Encoding.encodeBytes = serialise . toData . toBuiltin
-  return new Uint8Array(dataToCbor(new DataB(new Uint8Array(bytes))));
+  return refEncodeBytes(new Uint8Array(bytes));
 }
 
 function encodeNumber(n: number): Uint8Array {
   // Hydra.Tx.Snapshot.Encoding.encodeNumber = serialise . toData . toBuiltin
-  return new Uint8Array(dataToCbor(new DataI(BigInt(n))));
+  return refEncodeNumber(n);
 }
 
 function snapshotPreimage(fields: {
@@ -367,11 +385,11 @@ function keyByName(name: string): KeyFixture {
   return k;
 }
 
-const crs = loadCRS();
+const crs = refLoadCrs();
 const EMPTY_ELEMENTS: Uint8Array[] = [];
-const emptyAcc = build(EMPTY_ELEMENTS);
-const emptyCommitment = computeG1CommitmentBytes(emptyAcc, crs);
-const emptyAccHash = getAccumulatorHash(emptyAcc, crs);
+const emptyAcc = refBuild(EMPTY_ELEMENTS);
+const emptyCommitment = refCommitG1(emptyAcc, crs);
+const emptyAccHash = refAccumulatorHash(emptyAcc, crs);
 // hashUTxO [] = sha2_256 (foldMap serialiseData []) = sha2_256 (empty bytes)
 const emptyHashUTxO = sha2_256_sync(new Uint8Array());
 const emptyDecommitOutputsHash = emptyHashUTxO;
@@ -515,7 +533,7 @@ const snapshotSigDoc: Json = {
   schema: SCHEMA,
   class: "snapshot-signing",
   method:
-    "derived: Hydra.Tx.Snapshot.getSignableRepresentation at pinned commit using Hydra.Tx.Snapshot.Encoding (encodeBytes = Plutus Data CBOR of ByteString; encodeNumber = Plutus Data CBOR of Integer) and deterministic Ed25519 from keys.json",
+    "derived: Hydra.Tx.Snapshot.getSignableRepresentation at pinned commit using Hydra.Tx.Snapshot.Encoding (encodeBytes = serialiseData ByteString; encodeNumber = serialiseData Integer) and deterministic Ed25519 from keys.json; preimage bytes built by the standalone reference encoder in conformance/vectors/reference.ts (cross-checked by vectors.test.ts against @harmoniclabs/plutus-data); no Haskell dumper on this host",
   upstream_commit: COMMIT,
   source: [
     "hydra-tx/src/Hydra/Tx/Snapshot.hs (getSignableRepresentation, decommitOutputsHash, commitOutputsHash)",
@@ -564,8 +582,8 @@ function checkPairingIdentity(
   subsetElements: readonly Uint8Array[],
   proof: Uint8Array,
 ): boolean {
-  const roots = subsetElements.map((element) => scalarFromBytes(blake2b_224(element)));
-  const subsetPolynomial = polyFromRoots(roots);
+  const roots = subsetElements.map((element) => refScalarFromBytes(blake2b_224(element)));
+  const subsetPolynomial = refPolyFromRoots(roots);
   const g2Base = bls12_381_G2_uncompress(crs.g2Monomial[0]!);
   const g2Subset = bls12_381_G2_uncompress(msmG2(subsetPolynomial, crs.g2Monomial));
   const lhs = bls12_381_millerLoop(bls12_381_G1_uncompress(fullCommitment), g2Base);
@@ -581,22 +599,22 @@ interface ProofComputation {
 }
 
 function computeProof(fullElements: readonly Uint8Array[], subsetElements: readonly Uint8Array[]): ProofComputation {
-  const fullAcc = build(fullElements);
+  const fullAcc = refBuild(fullElements);
   let remaining = fullAcc;
   for (const element of subsetElements) {
     const entry = remaining.map.get(hex(element));
     if (!entry || entry.count === 0) {
       throw new Error(`Element not found in accumulator: ${hex(element)}`);
     }
-    remaining = removeElement(remaining, element);
+    remaining = refRemove(remaining, element);
   }
-  const fullCommitment = computeG1CommitmentBytes(fullAcc, crs);
-  const proof = computeG1CommitmentBytes(remaining, crs);
+  const fullCommitment = refCommitG1(fullAcc, crs);
+  const proof = refCommitG1(remaining, crs);
   return {
     fullCommitment,
     proof,
-    crsG1PointCount: accumulatorSize(fullAcc) + 1,
-    remainingSize: accumulatorSize(remaining),
+    crsG1PointCount: refAccSize(fullAcc) + 1,
+    remainingSize: refAccSize(remaining),
   };
 }
 
@@ -713,7 +731,7 @@ const proofsDoc: Json = {
   schema: SCHEMA,
   class: "membership-proofs",
   method:
-    "derived: Haskell Hydra.Tx.Accumulator.createMembershipProof = getPolyCommitOverG1 subset fullAcc crs (remove subset occurrences, then commit remaining roots) and createCRSG2Datum; computed with the slice-08 accumulator primitives and verified with @harmoniclabs/crypto BLS12-381 finalVerify",
+    "derived: Haskell Hydra.Tx.Accumulator.createMembershipProof = getPolyCommitOverG1 subset fullAcc crs (remove subset occurrences, then commit remaining roots) and createCRSG2Datum; computed by the standalone conformance/vectors/reference.ts helpers (no src imports) and verified with @harmoniclabs/crypto BLS12-381 finalVerify; no Haskell dumper on this host (see README decisions)",
   upstream_commit: COMMIT,
   source: [
     "hydra-tx/src/Hydra/Tx/Accumulator.hs (createMembershipProof, createCRSG2Datum)",
