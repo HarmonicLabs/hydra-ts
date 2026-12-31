@@ -51,7 +51,13 @@ import {
   type CborObj,
 } from "@harmoniclabs/cbor";
 import type { HydraLedgerEnv } from "./params";
-import { applyTxError, ruleFailure, type ApplyTxError, type ApplyTxFailure } from "./rules/errors";
+import {
+  applyTxError,
+  ruleFailure,
+  type ApplyTxError,
+  type ApplyTxFailure,
+} from "./rules/errors";
+import { isByronAddress } from "./rules/credentials";
 import {
   collectInputKeys,
   checkBalanceStage,
@@ -67,6 +73,25 @@ import {
   utxoRefKey,
 } from "./rules/utxo";
 import { analyzeWitnesses } from "./rules/witnesses";
+import { protocolMajorOf } from "./rules/params";
+import {
+  evaluateTxScripts,
+  type Phase2Evaluation,
+  type Phase2Failure,
+} from "./scripts";
+
+/** ApplyTxRule extension carried by phase-2 failures (slice 12); existing slice-11 codes stay the source for phase-1. */
+export type Phase2ApplyRule =
+  | "script_failed"
+  | "validation_tag_mismatch"
+  | "exunits_steps_exceeded"
+  | "exunits_mem_exceeded"
+  | "script_context_error"
+  | "missing_datum"
+  | "missing_script"
+  | "malformed_script"
+  | "missing_cost_model"
+  | "redeemer_pointer_invalid";
 
 /** A Head UTxO set keyed canonically as `<txIdHex>#<index>`. */
 export type LedgerUTxO = ReadonlyMap<string, ConwayTxOut>;
@@ -216,6 +241,49 @@ function emitApplyTxEvent(
   );
 }
 
+function emitPhase2Event(txId: string, slot: bigint, evaluation: Phase2Evaluation): void {
+  const rules = evaluation.failures.length === 0 ? "none" : evaluation.failures.map((f) => f.rule).join(",");
+  console.log(
+    `event=phase2_eval tx=${txId} slot=${slot.toString()} redeemers=${evaluation.redeemers.length} scripts_ok=${evaluation.ok} used_steps=${evaluation.totalUsed.steps.toString()} used_mem=${evaluation.totalUsed.mem.toString()} rule=${rules}`,
+  );
+}
+
+function asApplyTxFailure(failure: Phase2Failure): ApplyTxFailure {
+  return {
+    rule: failure.rule as unknown as ApplyTxFailure["rule"],
+    class: failure.class as unknown as ApplyTxFailure["class"],
+    message: failure.message,
+    ...(failure.details === undefined ? {} : { details: failure.details }),
+  };
+}
+
+/** Hydra post-ledger checks for a phase-2-invalid tx (only collateral return is produced). */
+function hydraPhase2InvalidPostChecks(
+  body: ConwayTxBody,
+  utxo: ReadonlyMap<string, ConwayTxOut>,
+  txId: string,
+): ApplyTxFailure[] {
+  const collReturn = body.collateralReturn;
+  if (collReturn === undefined) return [];
+  const failures: ApplyTxFailure[] = [];
+  const name = `${txId}#${body.outputs.length}`;
+  if (utxo.has(name)) {
+    failures.push(
+      ruleFailure("reused_output_name", `transaction produces outputs under names already in the UTxO set: [${name}]`, {
+        reused: [name],
+      }),
+    );
+  }
+  if (isByronAddress(collReturn.address)) {
+    failures.push(
+      ruleFailure("unrepresentable_output", "transaction creates an output that cannot be represented on chain", {
+        byronOutputs: 1,
+      }),
+    );
+  }
+  return failures;
+}
+
 function protocolParamsOf(env: HydraLedgerEnv): ProtocolParameters {
   return env.ledgerPp;
 }
@@ -228,11 +296,20 @@ function protocolParamsOf(env: HydraLedgerEnv): ProtocolParameters {
  * @param tx Conway transaction (`ConwayTx`) or decoded `LedgerTx`
  * @param env Hydra ledger env from slice 10 (`ledgerPp` is Hydra-adjusted)
  */
+/** Optional phase-2 context parameters (Hydra L2 default: Conway, pparams pv, chain-slot clock). */
+export interface ApplyTxOptions {
+  /** Maps a chain slot to POSIX milliseconds for the script validity interval (`slot * 1000` by default). */
+  readonly slotToPosixMs?: (slot: bigint) => bigint | null;
+  readonly protocolVersion?: number;
+  readonly era?: number;
+}
+
 export function applyTx(
   slot: ApplyTxSlot,
   utxoInput: UtxoInput,
   txInput: ApplyTxTx,
   env: HydraLedgerEnv,
+  options: ApplyTxOptions = {},
 ): ApplyTxResult {
   const utxo = normalizeUtxo(utxoInput);
   const tx = asLedgerTx(txInput);
@@ -243,6 +320,7 @@ export function applyTx(
   const txId = body.hash.toString();
 
   let failures: ApplyTxFailure[] = checkInputStage(body, utxo);
+  let phase2Invalid = false;
 
   if (failures.length === 0) {
     const resolved = new Map<string, ConwayTxOut>();
@@ -265,7 +343,58 @@ export function applyTx(
     if (failures.length === 0) failures = checkDisjointRefInputsStage(body, pp);
     if (failures.length === 0) failures = checkRefScriptSizeStage(analysis.refScriptBytes);
     if (failures.length === 0) failures = [...analysis.failures];
-    if (failures.length === 0) failures = hydraPostLedgerChecks(body, utxo);
+
+    // Phase-2: evaluate Plutus scripts. A script failure either rejects
+    // (isScriptValid = true -> ValidationTagMismatch) or makes the transaction
+    // phase-2-invalid (isScriptValid = false -> collateral is consumed and its
+    // change returned); budget overflow names the step/memory limit.
+    if (failures.length === 0) {
+      const p2tx = {
+        body: tx.body,
+        witnesses: tx.witnesses,
+        isScriptValid: tx.isScriptValid,
+        txBytes: tx.txBytes,
+        txId,
+      };
+      const phase2 = evaluateTxScripts(p2tx, utxo, pp, {
+        era: options.era ?? 7,
+        protocolVersion: options.protocolVersion ?? protocolMajorOf(pp) ?? 11,
+        slot: slotNo,
+        ...(options.slotToPosixMs === undefined ? {} : { slotToPosixMs: options.slotToPosixMs }),
+      });
+      emitPhase2Event(txId, slotNo, phase2);
+      if (phase2.collectFailure !== undefined) {
+        failures = [asApplyTxFailure(phase2.collectFailure)];
+      } else if (!phase2.ok) {
+        const first = phase2.failures[0];
+        const maxTxBudget = phase2.failures.some(
+          (f) => (f.details as { scope?: string } | undefined)?.scope === "max_tx",
+        );
+        if (first === undefined) {
+          failures = [asApplyTxFailure({
+            rule: "script_failed",
+            class: "script_failed",
+            message: "Plutus validation failed: script evaluation error",
+          })];
+        } else if (maxTxBudget || tx.isScriptValid) {
+          failures = phase2.failures.map(asApplyTxFailure);
+        } else {
+          phase2Invalid = true;
+        }
+      } else if (!tx.isScriptValid) {
+        failures = [asApplyTxFailure({
+          rule: "validation_tag_mismatch",
+          class: "validation_tag_mismatch",
+          message: "ValidationTagMismatch: PassedUnexpectedly (isScriptValid = false but every script succeeded)",
+          details: { isScriptValid: false },
+        })];
+      }
+      if (failures.length === 0) {
+        failures = phase2Invalid
+          ? hydraPhase2InvalidPostChecks(body, utxo, txId)
+          : hydraPostLedgerChecks(body, utxo);
+      }
+    }
   }
 
   if (failures.length > 0) {
@@ -274,12 +403,22 @@ export function applyTx(
     return { utxo, error };
   }
 
-  // Right: withoutTxInputs tx utxo <> produced
+  // Right: withoutTxInputs tx utxo <> produced.
+  // Phase2Valid spends inputs and produces outputs; Phase2Invalid spends only
+  // collateral inputs and produces only the collateral return (at index
+  // outputs.length) — hydra-node Hydra.Ledger.Cardano.applyTx.
   const next = new Map(utxo);
-  for (const key of keys.spent) next.delete(key);
-  for (let index = 0; index < body.outputs.length; index += 1) {
-    const output = body.outputs[index];
-    if (output !== undefined) next.set(`${txId}#${index}`, output);
+  if (phase2Invalid) {
+    for (const key of keys.collateral) next.delete(key);
+    if (body.collateralReturn !== undefined) {
+      next.set(`${txId}#${body.outputs.length}`, body.collateralReturn);
+    }
+  } else {
+    for (const key of keys.spent) next.delete(key);
+    for (let index = 0; index < body.outputs.length; index += 1) {
+      const output = body.outputs[index];
+      if (output !== undefined) next.set(`${txId}#${index}`, output);
+    }
   }
   emitApplyTxEvent(txId, slotNo, body, true, "none");
   return { utxo: next };
