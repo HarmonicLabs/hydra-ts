@@ -27,6 +27,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · hydra-ts · 09-membership-proofs · createMembershipProof = getPolyCommitOverG1 subset semantics: remove one occurrence per subset element (absent -> typed ElementNotFoundInAccumulator code element_not_found, message prefix "Element not found in accumulator"), then commit the remaining roots over monomial G1 CRS (computeG1CommitmentBytes); checkMembershipPairing mirrors CRS.hs guard (reject empty CRS and ints.length >= crsG2.length so zipWith cannot truncate) then finalVerify over millerLoop(commitment,G2) and millerLoop(proof,P_S(tau)*G2); malformed compressed points return false.
 - 2026-12-31 · hydra-ts · 09-membership-proofs · CRS G2 datum = DataList of 30 DataB 96-byte points via dataToCbor (3062 bytes; indefinite list + 64/32 chunked bytes); hashCRSDatum = blake2b_256 of concatenated raw compressed points (not the CBOR datum); KZGParameters defaultItems=30, deployedFanoutBatchSize=29, max 64.
 - 2026-12-31 · default · 09-membership-proofs · gate 2d544da7e9ced978 · passed
+- 2026-12-31 · default · 09-membership-proofs · gate 96dfe69720de399e · passed
 
 ## Dead ends
 
