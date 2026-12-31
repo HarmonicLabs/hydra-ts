@@ -15,6 +15,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-30 · hydra-ts · full interop is the target, not standalone-only: the TS node must be a drop-in peer for Haskell hydra-node 2.5.0 (network protocol v2, API, published scripts) and a Direct L1 client for cardano-node, Dingo and Gerolamo; standalone-only was the smaller option but needs its own network
 - 2026-12-30 · hydra-ts · reuse the compiled Plutus V3 scripts (vHead/mHead/vCRS) rather than porting validators — script hashes are the on-chain contract and recompiling changes nothing
 - 2026-12-30 · hydra-ts · upstream reference pinned at cardano-scaling/hydra 343292628ec5f2b0c4306e108378cc46b906b525 (hydra-node 2.5.0); wire formats frozen in contracts/ and conformance/vectors/
+- 2026-12-31 · default · 02-ref-harness · gate 6d79a896b8e98b94 · passed
 
 ## Dead ends
 
