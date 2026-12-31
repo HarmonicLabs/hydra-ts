@@ -37,6 +37,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · default · 11-applytx-phase1 · gate 09be93b09ba4e30b · passed
 - 2026-12-31 · default · 11-applytx-phase1 · gate 19e76960b218950f · passed
 - 2026-12-31 · hydra-ts · 13-ledger-goldens · frozen result-vector file conformance/vectors/ledger.goldens.json (32 cases/8 classes incl. 5 ported hydra-tx golden samples) derives exact UTxO deltas + error classes from pinned Haskell rules (Hydra.Ledger.Cardano.applyTx, Hydra.Tx.IsTx, Conway UTXO/UTXOW) without calling TS applyTx; generator = LEDGER_GOLDEN_UPDATE=1 bun test tests/ledger.golden.test.ts; independent gerolamo evaluateTxRules cross-check 27/27 agree (5 phase-2 script cases excluded; 2 Hydra post-check cases L1-only divergence expected). Accepted divergences: Hydra post-ledger reused-name/Byron rejections absent in gerolamo; staged first-error vs aggregated failures; invalid signature split from missing witness; unbalanced message uses gerolamo wording not ValueNotConservedUTxO show string.
+- 2026-12-31 · default · 13-ledger-goldens · gate 4b80bd02a58866e3 · passed
 
 ## Dead ends
 
