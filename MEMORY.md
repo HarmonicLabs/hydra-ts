@@ -35,6 +35,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · hydra-ts · 11-applytx-phase1 · L2 fee semantics: slice-10 Hydra params zero minFee inputs -> minFee(txSize, exUnits, refScriptBytes)=0 and fee=0 txs preserve full value; balance still follows cardano-ledger produced = outputs + fee + deposits + donation (nonzero body fee must be covered). Hydra post-ledger checks copied from Hydra.Ledger.Cardano.applyTx: reused TxIn name (checked against pre-tx UTxO) and unrepresentable Byron output, both only after ledger rules pass.
 - 2026-12-31 · hydra-ts · 11-applytx-phase1 · error model = ApplyTxRule snake codes (`rule === class`) with staged short-circuit: inputs (unknown_input/empty_inputs over spent∪collateral∪ref) -> validity (start<=slot<ttl) -> tx size -> outputs (minUTxO = utxoCostPerByte*(160+serialized output bytes; 0 under Hydra), maxValueSize via ledger serializedValueSize) -> value conservation -> minFee -> collateral (only when redeemers present or a needed script is provided as Plutus) -> ref-input disjoint (pv 9-10 only) -> ref script 200KB -> witnesses (missing/invalid vkey, native timelock eval, script witnesses vs reference scripts, bootstrap presence) -> Hydra post checks.
 - 2026-12-31 · default · 11-applytx-phase1 · gate 09be93b09ba4e30b · passed
+- 2026-12-31 · default · 11-applytx-phase1 · gate 19e76960b218950f · passed
 
 ## Dead ends
 
