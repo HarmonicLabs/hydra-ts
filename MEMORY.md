@@ -16,6 +16,9 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-30 · hydra-ts · reuse the compiled Plutus V3 scripts (vHead/mHead/vCRS) rather than porting validators — script hashes are the on-chain contract and recompiling changes nothing
 - 2026-12-30 · hydra-ts · upstream reference pinned at cardano-scaling/hydra 343292628ec5f2b0c4306e108378cc46b906b525 (hydra-node 2.5.0); wire formats frozen in contracts/ and conformance/vectors/
 - 2026-12-31 · default · 02-ref-harness · gate 6d79a896b8e98b94 · passed
+- 2026-12-31 · hydra-ts · 03-golden-vectors · no Haskell dumper still (no ghc/cabal/nix, hydra-tx image denied): keys/snapshot-signatures/membership-proofs frozen from pinned Haskell source rules with self-checks (alice vkey prefix d5bf4a3fcce717b03, Ed25519 verify, @harmoniclabs/crypto finalVerify pairing e(commitment,G2)=e(proof,P_S(τ)·G2)); ledger applyTx result vectors stay inputs-only for slice 13 which is allowed to append ledger*.json
+- 2026-12-31 · hydra-ts · 03-golden-vectors · API validation overlay needed: upstream ServerOutput golden samples are untimed while contracts/api.yaml ServerOutput includes seq+timestamp (TimedServerOutput JSON merge); validate with overlay seq=0,timestamp=1864-05-08T05:28:53.992054083031Z. ServerOutput/InvalidInput.json absent upstream at pin 3432926 (only InvalidInput.cbor); ClientInput all 10 types present
+- 2026-12-31 · default · 03-golden-vectors · gate e82e7b18a4c3c8d7 · passed
 
 ## Dead ends
 
