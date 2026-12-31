@@ -54,6 +54,13 @@ preflight() {
   [[ "$COMMIT" == "$EXPECTED_COMMIT" ]] || die "contracts/VERSION commit=$COMMIT expected=$EXPECTED_COMMIT"
 
   "$PYTHON" "$REF_DIR/harvest.py" --check >/dev/null || die "vendored upstream files do not match lock"
+  "$PYTHON" - "$LOCK" "$COMMIT" <<'PY'
+import json, sys
+lock = json.load(open(sys.argv[1], encoding="utf-8"))
+commit = sys.argv[2]
+if lock.get("commit") != commit:
+    raise SystemExit(f"upstream.lock.json commit={lock.get('commit')} contracts/VERSION commit={commit}")
+PY
   echo "event=ref.preflight step=lock commit=$COMMIT ok=true"
 
   command -v "$DOCKER" >/dev/null 2>&1 || die "docker binary not found; install docker (dev tool, never a runtime dependency)"
