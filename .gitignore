@@ -4,3 +4,4 @@ dist/
 .hermes/
 .worktrees/
 *.log
+.harbor/watch.lock
