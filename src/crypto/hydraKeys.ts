@@ -223,7 +223,15 @@ export class Party {
 
   /** Parse a `Party` JSON object (`{ "vkey": "<hex>" }`). */
   static fromJson(value: string | PartyJson): Party {
-    const parsed: unknown = typeof value === "string" ? JSON.parse(value) : value;
+    let parsed: unknown = value;
+    if (typeof value === "string") {
+      try {
+        parsed = JSON.parse(value);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        throw new HydraKeyError(`malformed Party JSON: ${reason}`);
+      }
+    }
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
       throw new HydraKeyError("malformed Party JSON: expected an object with a \"vkey\" field");
     }
