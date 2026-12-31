@@ -1,0 +1,52 @@
+{
+    "samples": [
+        {
+            "chainSyncedStatus": "CatchingUp",
+            "currentSlot": 0,
+            "env": {
+                "configuredPeers": "`",
+                "contestationPeriod": 31536000,
+                "depositActivation": 82132,
+                "depositPeriod": 21417,
+                "otherParties": [
+                    {
+                        "vkey": "5b0ef0ccc525e582073ccc20bbd4ed6101671d16e656c7d09f1058175b982162"
+                    }
+                ],
+                "participants": [],
+                "party": {
+                    "vkey": "c11f839ba911755a091a2a21c4673e495c8f2a15f758992a1b0b669ad2c8e95f"
+                },
+                "unsyncedPeriod": 53001
+            },
+            "headStatus": "Idle",
+            "hydraHeadId": "01000100000101000001000100010001",
+            "hydraNodeVersion": "B",
+            "me": {
+                "vkey": "8ed8390d27ebe6a639003401a84b67e4b7c91e2c46a7ca7bfa1893a294b2da66"
+            },
+            "networkInfo": {
+                "broadcastStall": "NoProgress",
+                "networkConnected": true,
+                "peersInfo": {
+                    "0.0.0.1:1": false
+                }
+            },
+            "snapshotUtxo": {
+                "0101010000000001000101000100000001010001010100010100010000010000#65": {
+                    "address": "addr_test1qpn28xj80clz6mvu0wgx59nj6e83fu7472chgekc78xu9y92afphpm2srgjfwxgtnwd6k5ttjmccfnx3lkzrmgdevrhs6n3jc7",
+                    "datum": null,
+                    "datumhash": null,
+                    "inlineDatum": null,
+                    "inlineDatumRaw": null,
+                    "referenceScript": null,
+                    "value": {
+                        "lovelace": 969750
+                    }
+                }
+            },
+            "tag": "Greetings"
+        }
+    ],
+    "seed": -156448022
+}
