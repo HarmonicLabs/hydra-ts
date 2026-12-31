@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** M
 **Depends on:** `After #07`
 
@@ -50,3 +50,5 @@ Must not touch: contracts/**, conformance/vectors/**.
 ## Decisions for the human
 
 None open — SPEC.md is the contract; raise needs-decision with evidence if anything contradicts it.
+
+**Evidence:** gate `61bc993d9f9f6ceb` · 11 tests pass (hydra-tx golden commitments 0/1/3/100/1000 elements byte-equal — the values slice 03 will freeze in `conformance/vectors/acc*.json`; UTxO element vectors; delta = fresh build; oversize AccumulatorTooLarge) · 30k commit 92.6 s pure noble (57.5 s MSM + 34.9 s poly + 169 ms hash) → **NEEDS-DECISION** on WASM/bun:ffi blst MSM + FFT product tree (`docs/perf/accumulator.md`)
