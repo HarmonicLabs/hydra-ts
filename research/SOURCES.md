@@ -1,12 +1,13 @@
-# Sources for 11-applytx-phase1
+# Sources for 14-script-catalogue
 
-Fetched 2026-12-31T18:27:09.574Z · 0/1 usable.
+Fetched 2026-12-31T23:01:53.210Z · 0/2 usable.
 
 These are the only external inputs this slice was given. The URLs came from the slice, not from the agent.
 
 | name | url | chars | status |
 |---|---|---|---|
-| `hydra-ledger-cardano-applytx` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Ledger/Cardano.hs` | 14 | **HTTP 404** |
+| `hydra-tx-scriptregistry-hs` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-tx/src/Hydra/Tx/ScriptRegistry.hs` | 14 | **HTTP 404** |
+| `hydra-plutus-scripts` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-plutus/scripts/vHead.plutus` | 14 | **HTTP 404** |
 
 ## What is missing
 
