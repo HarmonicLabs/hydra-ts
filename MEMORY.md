@@ -30,6 +30,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · default · 09-membership-proofs · gate 96dfe69720de399e · passed
 - 2026-12-31 · hydra-ts · 10-ledger-params · vendored contracts/genesis/protocol-parameters-dijkstra.json is hydra-tx genesis cost-model only (plutusV3CostModel 297 signed ints, not a full PParams file); full Hydra ledger golden = hydra-cluster/config/protocol-parameters.json values at 3432926 converted with HydraNode.preparePParams zeroing (txFeeFixed, txFeePerByte, executionUnitPrices.priceMemory/priceSteps, utxoCostPerByte, treasuryCut, minFeeRefScriptCostPerByte) — hydra-node runtime reads the file verbatim so the TS loader applies the delta; offline cluster config keeps utxoCostPerByte 4310 and treasuryCut 0.2 while Cardano-backed preparePParams zeros them.
 - 2026-12-31 · hydra-ts · 10-ledger-params · newLedgerEnv = ledgerSlotNo 0, ledgerIx 0 (minBound), ledgerAccount treasury/reserves 0, ledgerPp Hydra-adjusted ProtocolParameters, ledgerEpochNo null; deposits/stake excluded (fields mapped, not applied); Dijkstra V4 cost model mapped to CostModels.unknownLanguages["3"] (Conway ProtocolParameters shape has no PlutusScriptV4); LedgerParamsError carries field name.
+- 2026-12-31 · default · 10-ledger-params · gate 51fb91bfa3c22326 · passed
 
 ## Dead ends
 
