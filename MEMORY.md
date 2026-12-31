@@ -25,3 +25,4 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-30 · hydra-ts · KZG MSM engine (pure noble vs WASM/bun:ffi) unmeasured against the 32,768-point CRS — decide in slice 08 with numbers
 - 2026-12-30 · hydra-ts · etcd client path (HTTP gateway /v3/* vs gRPC) — decide in slice 31 spike
 - 2026-12-30 · hydra-ts · Dijkstra-era gaps in @harmoniclabs/buildooor and cardano-ledger-ts — confirm in slice 00/37 before tx slices
+- 2026-12-31 · hydra-ts · accumulator commitment on pure noble measures 92.6 s at 30,000 elements (57.5 s MSM + 34.9 s schoolbook poly; 169 ms hashing) — exceeds the 10 s/commit threshold: NEEDS-DECISION on WASM/bun:ffi blst MSM + FFT product tree (see docs/perf/accumulator.md)
