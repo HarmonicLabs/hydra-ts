@@ -21,6 +21,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · default · 03-golden-vectors · gate e82e7b18a4c3c8d7 · passed
 - 2026-12-31 · hydra-ts · 04-hydra-keys · identity model: Party is the raw 32-byte Ed25519 verification key (`Party { vkey }`, JSON `{ "vkey": "<hex>" }`); `HydraKeyHash`/`Ord Party` is `Blake2b_256(vkey raw bytes)` (hash orders parties, it is not the party id); Hydra signing key raw bytes are the 32-byte RFC 8032 seed, generateSigningKey seed = SHA256(seedString); cardano text envelopes are type HydraSigningKey_ed25519 / HydraVerificationKey_ed25519 with cborHex `5820` + 32 bytes and strict `decodeFull'` rejection (wrong length / trailing bytes)
 - 2026-12-31 · default · 04-hydra-keys · gate e214d2495f82d731 · passed
+- 2026-12-31 · default · 04-hydra-keys · gate d0924b66e412edd3 · passed
 
 ## Dead ends
 
