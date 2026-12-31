@@ -23,6 +23,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · default · 04-hydra-keys · gate e214d2495f82d731 · passed
 - 2026-12-31 · default · 04-hydra-keys · gate d0924b66e412edd3 · passed
 - 2026-12-31 · hydra-ts · 06-snapshot-signatures · snapshot preimage = concat(encodeBytes(headId), encodeNumber(version), encodeNumber(number), encodeBytes(accumulatorHash), encodeBytes(appliedAccumulatorHash), encodeBytes(decommitOutputsHash), encodeBytes(commitOutputsHash)) using slice 05 CborWriter; commitOutputsHash always re-hashes (even depositTxId null -> sha2_256(hashUTxO [])=5df6e0...), hashUTxO sorts by TxOutRef then sha2_256(concat canonical serialiseData(toData("v2")) bytes) matching element.ts; AckSn.signed == signSnapshot(sk, snapshot) and verification binds snapshotNumber too.
+- 2026-12-31 · default · 06-snapshot-signatures · gate 5d5b246a73f3e62a · passed
 
 ## Dead ends
 
