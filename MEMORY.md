@@ -42,6 +42,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · hydra-ts · 14-script-catalogue · ScriptRegistry API: newScriptRegistry returns discriminated union {ok:true,registry}|{ok:false,error:MissingScriptError} (Haskell Either analogue, never throws for missing script); references are {utxoRef,resolved}; inputs accept Map/record/{utxoRef,resolved}[]; registryUTxO returns Map keyed <txid>#<idx>; duplicate reference-script hash picks smallest (txId,txIx) matching Haskell left-biased Map fold; emits event=script_registry_resolve per call.
 - 2026-12-31 · default · 14-script-catalogue · gate a5726b6a9d720999 · passed
 - 2026-12-31 · default · 14-script-catalogue · gate 5131aed9fd05aafe · passed
+- 2026-12-31 · default · 14-script-catalogue · gate 4821f57ed02e958a · passed
 
 ## Dead ends
 
