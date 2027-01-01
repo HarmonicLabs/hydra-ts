@@ -69,6 +69,7 @@ import {
 } from "../src/tx/commitDraft";
 import { parseHydraProtocolParametersJson } from "../src/ledger/params";
 import { hydraScripts } from "../src/tx/scriptCatalogue";
+import { HeadId } from "../src/wire/headTypes";
 
 // ---------------------------------------------------------------------------
 // Protocol params fixture (same L1 shape as slice 10/15: 4310 utxoCostPerByte,
@@ -316,6 +317,16 @@ test("commit datum CBOR equals golden and both commit outputs serialize canonica
   });
   expect(hex(datumCbor)).toBe(GOLDEN_DEPOSIT_DATUM_HEX);
   expect(datumCbor.length).toBe(306);
+  // HeadId object form (wire/headTypes HeadId.bytes) produces the same datum.
+  expect(
+    hex(
+      depositDatumCbor({
+        headId: new HeadId(hexBytes(HEAD_ID_HEX)),
+        deadline: DEADLINE,
+        commits,
+      }),
+    ),
+  ).toBe(GOLDEN_DEPOSIT_DATUM_HEX);
 
   // Round-trip decodes headId, deadline, commit refs and preSerializedOutput bytes.
   const decoded = decodeDepositDatumCbor(datumCbor);
@@ -559,7 +570,9 @@ test("full blueprint path preserves inputs/outputs/witnesses/aux and adds change
   expect(result.exUnits).toEqual([{ tag: 0, index: 0, mem: 100_000n, steps: 500_000n }]);
   expect(result.totalExUnitsMem).toBe(100_000n);
   expect(result.totalExUnitsSteps).toBe(500_000n);
-  expect(result.txSize).toBeGreaterThan(0);
+  // Acceptance 3: full fixture tx/body bytes pinned golden (reported in log event too).
+  expect(result.txSize).toBe(489);
+  expect(result.bodySize).toBe(422);
   console.log(
     `event=commit_draft_report kind=full tx_bytes=${result.txSize} body_bytes=${result.bodySize} ` +
       `ex_units_mem=${result.totalExUnitsMem.toString()} ex_units_steps=${result.totalExUnitsSteps.toString()} ok=true`,
@@ -583,6 +596,8 @@ test("full blueprint path preserves inputs/outputs/witnesses/aux and adds change
   expect(noChange.tx.body.outputs.length).toBe(1);
   expect(noChange.blueprintChange).toBeUndefined();
   expect(noChange.tx.body.outputs[0]!.value.lovelaces).toBe(5_500_000n);
+  expect(noChange.txSize).toBe(450);
+  expect(noChange.bodySize).toBe(383);
   expect(noChange.blueprintInputKeys).toEqual([`${"ef".repeat(32)}#2`]);
   expect(noChange.committed.map((c) => c.key)).toEqual([
     `${fx.blueprintTxId}#0`,
