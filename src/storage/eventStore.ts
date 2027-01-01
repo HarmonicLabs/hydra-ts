@@ -917,7 +917,7 @@ export class SqliteEventStore implements EventStore {
 
       const opened = openDbState(dbPath);
       const dbCorrupt = opened.corrupt;
-      let lastSeen = 0n;
+      let lastSeen = -1n; // fresh store: first valid event id is 0 (hydra-node boundary)
       if (opened.db !== null && !dbCorrupt) {
         try {
           const row = opened.db
@@ -926,8 +926,17 @@ export class SqliteEventStore implements EventStore {
             )
             .get() as { event_id_text?: string } | null;
           if (row?.event_id_text !== undefined) lastSeen = BigInt(row.event_id_text);
+          // Reconcile with the valid decoded prefix: a corrupt tail row must not
+          // advance lastSeen past the last decodable event.
+          const rows = selectRows(opened.db);
+          const decoded = decodeValidPrefix(rows, "cbor", logger);
+          if (decoded.tailError !== null) {
+            lastSeen = decoded.events.length > 0 ? decoded.events[decoded.events.length - 1]!.eventId : -1n;
+          }
         } catch (err) {
-          if (isCorruptionError(err)) {
+          if (err instanceof EventDecodingError) {
+            // Mid-log corruption: open succeeds (replay throws strict), keep raw MAX for comparison.
+          } else if (isCorruptionError(err)) {
             logger(`event=event_store_corrupt_db db=${dbPath} source=open_last_id ok=false`);
           } else {
             throw err;
@@ -956,7 +965,7 @@ export class SqliteEventStore implements EventStore {
   }
 
   get lastEventId(): bigint {
-    return this.lastSeen;
+    return this.lastSeen < 0n ? 0n : this.lastSeen;
   }
 
   private assertOpen(op: string): void {
@@ -986,6 +995,9 @@ export class SqliteEventStore implements EventStore {
       return false;
     }
     const bytes = encodeStateEvent(event);
+    // Remove any corrupt/unused tail rows beyond the last valid event so the
+    // next event continues a clean decodable log after crash recovery.
+    db.run("DELETE FROM events WHERE event_id > ?", [this.lastSeen]);
     db.run(
       "INSERT INTO events (event_id, event_data) VALUES (?, ?)",
       [eventId, bytes],
@@ -1006,6 +1018,7 @@ export class SqliteEventStore implements EventStore {
     }));
     db.exec("BEGIN IMMEDIATE");
     try {
+      db.run("DELETE FROM events WHERE event_id > ?", [this.lastSeen]);
       for (const item of encoded) {
         db.run(
           "INSERT INTO events (event_id, event_data) VALUES (?, ?)",
@@ -1069,6 +1082,9 @@ export class SqliteEventStore implements EventStore {
     }
     const lastEventId =
       events.length > 0 ? events[events.length - 1]!.eventId : 0n;
+    if (tailError !== null) {
+      this.lastSeen = events.length > 0 ? events[events.length - 1]!.eventId : -1n;
+    }
     this.logger(
       `event=event_store_replay events=${events.length} last_id=${lastEventId.toString()} tail_corrupt=${tailError !== null} source=${source} ok=true`,
     );

@@ -334,6 +334,26 @@ describe("eventStore schema + single-writer lock", () => {
     }
   });
 
+  test("fresh store accepts eventId 0 as the first persisted event (hydra-node boundary)", () => {
+    const dir = makeTempDir("first-zero");
+    const cap = captureLogs();
+    const store = openSqliteEventStore({
+      persistenceDir: dir,
+      initialChainState: GENESIS,
+      logger: cap.logger,
+    });
+    const first = stateEvents(fixtureStateChanges(), 0n)[0]!;
+    expect(store.append(first)).toBe(true);
+    expect(store.lastEventId).toBe(0n);
+    const replayed = store.replay();
+    expect(replayed.events.length).toBe(1);
+    expect(replayed.events[0]!.eventId).toBe(0n);
+    expect(replayed.lastEventId).toBe(0n);
+    expect(replayed.tailError).toBeNull();
+    expect(store.append(first)).toBe(false);
+    store.close();
+  });
+
   test("legacy persistenceDir/state snapshot file is rejected (no dual-write)", () => {
     const dir = makeTempDir("legacy");
     const stateFile = join(dir, "state");
@@ -767,6 +787,48 @@ describe("eventStore corruption paths", () => {
       cap.lines.some((l) => l.startsWith("event=event_store_replay_tail_corrupt ")),
     ).toBe(true);
     expect(() => reopened.replay({ strict: true })).toThrow(EventTailDecodingError);
+    reopened.close();
+  });
+
+  test("after truncated tail, reopen reconciles lastEventId and append resumes a clean log", () => {
+    const valid = FIXTURE_EVENTS.slice(0, 3);
+    const nextEvent = FIXTURE_EVENTS[3]!;
+    const dir = makeTempDir("corrupt-tail-recover");
+    const cap = captureLogs();
+    const store = openSqliteEventStore({
+      persistenceDir: dir,
+      initialChainState: GENESIS,
+      logger: cap.logger,
+    });
+    for (const event of valid) store.append(event);
+    store.close();
+
+    const full = encodeStateEvent(nextEvent);
+    const truncated = full.subarray(0, full.length - 9);
+    const raw = new Database(join(dir, "hydra.db"));
+    raw.run("INSERT INTO events (event_id, event_data) VALUES (?, ?)", [
+      nextEvent.eventId,
+      truncated,
+    ]);
+    raw.close();
+
+    const reopened = openSqliteEventStore({
+      persistenceDir: dir,
+      initialChainState: GENESIS,
+      logger: cap.logger,
+    });
+    expect(reopened.lastEventId).toBe(valid[2]!.eventId);
+    const damaged = reopened.replay();
+    expect(damaged.tailError).toBeInstanceOf(EventTailDecodingError);
+    expect(damaged.lastEventId).toBe(valid[2]!.eventId);
+    expect(reopened.lastEventId).toBe(valid[2]!.eventId);
+
+    expect(reopened.append(nextEvent)).toBe(true);
+    const recovered = reopened.replay();
+    expect(recovered.tailError).toBeNull();
+    expect(recovered.events.length).toBe(4);
+    expect(recovered.lastEventId).toBe(nextEvent.eventId);
+    expect(reopened.lastEventId).toBe(nextEvent.eventId);
     reopened.close();
   });
 
