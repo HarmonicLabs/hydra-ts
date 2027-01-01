@@ -203,7 +203,21 @@ export function main(argv: readonly string[]): number {
         });
         return 0;
       case "catalogue": {
-        const catalogue = hydraScriptCatalogue();
+        // scriptCatalogue's slice-14 event line is console.log'd; capture it so
+        // the --hydra-script-catalogue stdout stays valid JSON, and re-emit it
+        // on stderr as a machine-readable event line.
+        const captured: string[] = [];
+        const originalLog = console.log;
+        console.log = (...args: unknown[]) => {
+          captured.push(args.map((arg) => String(arg)).join(" "));
+        };
+        let catalogue: HydraScriptCatalogue;
+        try {
+          catalogue = hydraScriptCatalogue();
+        } finally {
+          console.log = originalLog;
+        }
+        for (const line of captured) process.stderr.write(`${line}\n`);
         stdout(JSON.stringify(catalogue, null, 2));
         emitEvent("cli_script_catalogue", { ok: true });
         return 0;
