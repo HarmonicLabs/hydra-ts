@@ -45,6 +45,8 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · default · 14-script-catalogue · gate 4821f57ed02e958a · passed
 - 2027-01-01 · default · 15-tx-init · gate b3bcfa8b38b584fa · passed
 - 2027-01-01 · default · 16-tx-commit-draft · gate c296a77eb5d1491b · passed
+- 2027-01-01 · hydra-ts · 17-tx-increment-decrement · decrement fixture signs snapshot fields with corrected on-chain decommitOutputsHash (ledger serialiseData definite maps) instead of slice 06 hashUTxO; slice 06 fix deferred (outside slice17 Files). Fixture parties use seed zcarol-17 (OnChainId d63e...) so HydraHeadV2 sorts first under both byte-string comparators.
+- 2027-01-01 · default · 17-tx-increment-decrement · gate 0fb165bd7a36808b · passed
 
 ## Dead ends
 
@@ -68,6 +70,9 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 
 
 - 2027-01-01 · hydra-ts · 16-tx-commit-draft · at pin 3432926 (2.5.0) /commit is Hydra.Tx.Deposit.depositTx, not the old Commit validator: deposit output locks total deposited value at v_deposit (catalogue hash 8565...be83) with inline DepositDatum {headId 28 bytes, deadline POSIX seconds, commits TxIn-sorted (TxOutRef Constr0 + DataB preSerializedOutput)}; blueprint outputs (if any) become commits keyed blueprintTxId#0.., body outputs replaced [deposit,<blueprint change>], invalidAfter=upperSlot, metadata label 55555 "HydraV2/DepositTx"; slice research URLs 404 again only due trailing backtick (corrected fetch got BlueprintTx/HTTPServer/Commit/Deposit at pin); CIP-55 boundaries: plain key min 857690 vs one-commit deposit-datum min 1525740, Haskell rejectUnobservableDeposit => DepositTooLow source deposit_output.
+
+- 2027-01-01 · hydra-ts · 17-tx-increment-decrement · on-chain Plutus `serialiseData` (Hydra.Contract.Util.hashTxOuts) writes DataMap with DEFINITE length while @harmoniclabs/plutus-data `dataToCbor` writes INDEFINITE maps; constructor fields/lists are indefinite, >64-byte byte strings chunked. Slice 06 `hashUTxO`/`decommitOutputsHash` uses dataToCbor so non-empty decommit outputs with Value maps hash differently from the validator; `src/tx/decrement.ts` `serialiseDataOnChain`/`onChainDecommitOutputsHash` implements the ledger encoding. Increment still matches: empty decommit hash is e3b0 and commit preSerialized bytes are raw datum bytes from slice 16.
+- 2027-01-01 · hydra-ts · 17-tx-increment-decrement · `@harmoniclabs/plutus-machine` `lessThanByteString` compares length-first (Haskell BS Order is lexicographic first byte), and Aiken's `dict.get_or_else` linear scan stops early on `k <= k2`; with "alice/bob/zcarol" party OnChainIds the zcarol name (0x11..) sorted before HydraHeadV2 (0x4879..) under standard lex, so deposit validator `assets.quantity_of` returned 0 and D06 fired. Pick party seeds whose OnChainId first byte > 0x48 so ST sorts first under both comparators; also `UPLCConst.data` evaluation traverses mutated Data fields (cached cborRef only affects `dataToCbor` output, so probe mutations are visible to the CEK).
 
 ## Open questions
 - 2026-12-30 · hydra-ts · KZG MSM engine (pure noble vs WASM/bun:ffi) unmeasured against the 32,768-point CRS — decide in slice 08 with numbers
