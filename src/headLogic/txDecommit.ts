@@ -5,7 +5,7 @@
  * (hydra-node 2.5.0) using the pinned local checkout (slice research URLs
  * returned HTTP 404 on the trailing-backtick path):
  *   - Hydra/HeadLogic/Rules/Transactions.hs
- *   - Hydra/HeadLogic/Rules/Decommit.hs (re-exported admission below)
+ *   - Hydra/HeadLogic/Rules/Decommit.hs (validateDecommit delegates to it)
  *   - Hydra/HeadLogic/Rules/Client/Decommit.hs (re-exported client workflow)
  *   - Hydra/HeadLogic/Rules/Network/ReqTx.hs + ReqDec.hs (re-exported workflows)
  *   - Hydra/Ledger/Cardano.hs (applyTx -> ValidationError mapping)
@@ -20,11 +20,11 @@
  * emits its own one-line `event=apply_tx` trace; this module stays pure.
  */
 import {
+  ConwayUTxO,
   Hash32,
   TxOutRef,
   UTxO,
   type ConwayTxOut,
-  type ConwayUTxO,
 } from "@harmoniclabs/cardano-ledger-ts";
 import { hexToBytes } from "../crypto/hydraKeys";
 import {
@@ -39,7 +39,6 @@ import type {
   HeadId,
   HeadParameters,
   Tx,
-  TxId,
 } from "../wire/headTypes";
 import type { ConfirmedSnapshot } from "../wire/snapshot";
 import {
@@ -100,6 +99,17 @@ export function ledgerUtxoToSnapshot(utxo: ReadonlyMap<string, ConwayTxOut>): Sn
   return sortUTxO(entries);
 }
 
+/** Explicit Head UTxO -> ledger ConwayUTxO adapter (never a bare type cast). */
+export function snapshotToLedgerUtxo(utxo: SnapshotUTxO): ConwayUTxO[] {
+  return utxo.map(
+    (entry) =>
+      new ConwayUTxO({
+        utxoRef: entry.utxoRef,
+        resolved: entry.resolved as unknown as ConwayTxOut,
+      }),
+  );
+}
+
 export type LedgerTxApplyResult =
   | { readonly ok: true; readonly utxo: SnapshotUTxO; readonly rule: null }
   | {
@@ -122,13 +132,7 @@ export function applyLedgerTx(
   options: ApplyTxOptions = {},
 ): LedgerTxApplyResult {
   const decoded = decodeLedgerTx(tx);
-  const result = applyTx(
-    BigInt(slot),
-    utxo as unknown as ReadonlyArray<ConwayUTxO>,
-    decoded,
-    env,
-    options,
-  );
+  const result = applyTx(BigInt(slot), snapshotToLedgerUtxo(utxo), decoded, env, options);
   if (result.error === undefined) {
     return { ok: true, utxo: ledgerUtxoToSnapshot(result.utxo), rule: null };
   }
@@ -322,8 +326,8 @@ export interface TxProgramEvaluation<A> {
 /**
  * Drive a Transactions.hs / Decommit.hs `Program` with a transaction
  * application only. Mirrors `Hydra.HeadLogic.Interpreter.evaluateProgram`:
- * Suspend / Reject stop and keep the collected changes/effects (Interpreter
- * returns early from the loop; later effects are discarded).
+ * Change/Emit collected, Suspend returns Wait with the collected state changes
+ * (no effects), Reject returns Error with no state changes.
  */
 export function evaluateTxProgram<A>(
   apply: (slot: ChainSlot, utxo: SnapshotUTxO, tx: Tx) => ApplyOutcome,
@@ -368,7 +372,7 @@ export function evaluateTxProgram<A>(
           result: undefined,
           trace: [...trace, { kind: "Suspended" }],
           changes,
-          effects,
+          effects: [],
           wait: instruction.reason,
           error: null,
           suspended: true,
