@@ -1,14 +1,14 @@
-# Sources for 23-headlogic-tx-decommit
+# Sources for 24-headlogic-close-contest-rollback
 
-Fetched 2027-01-01T17:45:05.440Z · 0/3 usable.
+Fetched 2027-01-01T18:13:06.898Z · 0/3 usable.
 
 These are the only external inputs this slice was given. The URLs came from the slice, not from the agent.
 
 | name | url | chars | status |
 |---|---|---|---|
-| `rules-transactions-hs` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/HeadLogic/Rules/Transactions.hs` | 14 | **HTTP 404** |
-| `rules-decommit-hs` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/HeadLogic/Rules/Decommit.hs` | 14 | **HTTP 404** |
-| `rules-client-decommit-hs` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/HeadLogic/Rules/Client/Decommit.hs` | 14 | **HTTP 404** |
+| `rules-chain-lifecycle-hs` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/HeadLogic/Rules/Chain/Lifecycle.hs` | 14 | **HTTP 404** |
+| `rules-chain-rollback-hs` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/HeadLogic/Rules/Chain/Rollback.hs` | 14 | **HTTP 404** |
+| `rules-chain-synchronisation-hs` | https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/HeadLogic/Rules/Chain/Synchronisation.hs` | 14 | **HTTP 404** |
 
 ## What is missing
 
