@@ -1,0 +1,592 @@
+{
+  "commit": "343292628ec5f2b0c4306e108378cc46b906b525",
+  "files": {
+    "hydra-node/golden/ApiTransactionTimeout.cbor": {
+      "bytes": 33,
+      "sha256": "ddf3f49a13ba839b4bd1efb5061b829e2a8b0b2f99853f69a6bcce25bfa41ea4"
+    },
+    "hydra-node/golden/AssetName.json": {
+      "bytes": 282,
+      "sha256": "8d0495c14b11bf66cb5e44343de4866491439701ccee93ad219f25ae74bca071"
+    },
+    "hydra-node/golden/AuthLog.json": {
+      "bytes": 1570,
+      "sha256": "c430aa19adc2136a4a0e90ef7b0b296c1d9cc92f9f6f61af454c519732254554"
+    },
+    "hydra-node/golden/ChainEvent.cbor": {
+      "bytes": 8783,
+      "sha256": "f318f88009ec327de2e3ebc666ab2d78a782d80edc3b5e966afc9a3f37f97a14"
+    },
+    "hydra-node/golden/ChainPoint.cbor": {
+      "bytes": 72,
+      "sha256": "55d2f94ba657e043e0909eae558d050f37795c69cf4c1513828bd587d98c5cc8"
+    },
+    "hydra-node/golden/ChainPointTime.cbor": {
+      "bytes": 52,
+      "sha256": "c714bf2dcf1ec491c97e70a6edf8c61e8c189c35025e85e7769d7eb4e8ff4290"
+    },
+    "hydra-node/golden/ChainSlot.cbor": {
+      "bytes": 13,
+      "sha256": "a02114dd6fac4a94af7f34a079ad8c838c35b546074adeffd4682a5c29989c55"
+    },
+    "hydra-node/golden/ChainStateAt.cbor": {
+      "bytes": 618,
+      "sha256": "c979f664c4f46209b1d874d29b292a5cf9e2f627651ec4b025c65f4ce4b47cab"
+    },
+    "hydra-node/golden/ClientInput.cbor": {
+      "bytes": 9812,
+      "sha256": "bd1afb7a35a5aa76ffbad0a945be78d679851e252e757ff677bdedab3957dfd0"
+    },
+    "hydra-node/golden/ClientInput/Close.json": {
+      "bytes": 97,
+      "sha256": "d099c0af3db7758afa2ef60d4113e752c36fd7b84514744f4a108bd4551ce182"
+    },
+    "hydra-node/golden/ClientInput/Contest.json": {
+      "bytes": 99,
+      "sha256": "ab86a884a792a22f5ca037127e616be8d37abd5d825d3c8333d9c2582d19911c"
+    },
+    "hydra-node/golden/ClientInput/Decommit.json": {
+      "bytes": 3432,
+      "sha256": "02bad2b35128c71e6dd73839fd34f18ddb9c3abd5910dceaa8cd28c9a2795ab2"
+    },
+    "hydra-node/golden/ClientInput/Fanout.json": {
+      "bytes": 98,
+      "sha256": "8afcc6b24be7247dcf9e11da1227778d6ff9596591cad554cbb49a1902194945"
+    },
+    "hydra-node/golden/ClientInput/Init.json": {
+      "bytes": 96,
+      "sha256": "dceaf1cf1de41613ab2b3e23c853a04f874d643dafd555d34049ab6f640d6179"
+    },
+    "hydra-node/golden/ClientInput/NewTx.json": {
+      "bytes": 2186,
+      "sha256": "7a98eb36b78c694d98fa1d20b91c953524c2625b84af5202f0f37984a04f986e"
+    },
+    "hydra-node/golden/ClientInput/PartialFanout.json": {
+      "bytes": 857,
+      "sha256": "4d7131ab84c0bc3062358ead3bc84b3bb4bdb0dcd7c920cd544d9802e77c3600"
+    },
+    "hydra-node/golden/ClientInput/Recover.json": {
+      "bytes": 195,
+      "sha256": "d71207b19082ec2de65835f8f832d57b70b7190e10d97f085f13afb999cae11e"
+    },
+    "hydra-node/golden/ClientInput/SafeClose.json": {
+      "bytes": 101,
+      "sha256": "06401df67db0be56c8c6b57748a44786b63070cfe1fc907a1dddfc6637e9d793"
+    },
+    "hydra-node/golden/ClientInput/SideLoadSnapshot.json": {
+      "bytes": 5200,
+      "sha256": "75b74d888ccc8acd4e7d4f1168e2f02fc94de407bedd60cd623e4d5bbcd2f022"
+    },
+    "hydra-node/golden/ClientMessage.cbor": {
+      "bytes": 46088,
+      "sha256": "ff44de8bf77dc4a3d53cc7ba5779a455d8f35921bb9471f20aa99ba7719eb45b"
+    },
+    "hydra-node/golden/ConfirmedSnapshot.cbor": {
+      "bytes": 14796,
+      "sha256": "2ed0bc35a51776f7dc89da2a8c2d5a11c8e763d2553a9aafc2115a6ba364b5bd"
+    },
+    "hydra-node/golden/Connectivity.cbor": {
+      "bytes": 221,
+      "sha256": "e73aaee358bae3ff720683b5d4d1410ba37b4651b0a93fde7367f841435ea6c5"
+    },
+    "hydra-node/golden/ContestationPeriod.cbor": {
+      "bytes": 31,
+      "sha256": "613d69385d992069ae121668d8b40a93bb60ec2df3b5857a51cfb30bb9480191"
+    },
+    "hydra-node/golden/DecommitInvalidReason.cbor": {
+      "bytes": 1378,
+      "sha256": "c1019d72f478f9dfe087cceacec3aa6559592d5a2b63eee2a2b83f5ce8d2141b"
+    },
+    "hydra-node/golden/Deposit.cbor": {
+      "bytes": 726,
+      "sha256": "e2e231788e09537f0f967e7a107a6843f297e35f7a7a3fc8feb6496d46007bb9"
+    },
+    "hydra-node/golden/DepositPeriod.cbor": {
+      "bytes": 25,
+      "sha256": "04fd443f3812181149c1c90bab450c1b98baaece2e087017486c0df68ee0c9b2"
+    },
+    "hydra-node/golden/DepositStatus.cbor": {
+      "bytes": 26,
+      "sha256": "6d3ccb9abbc517a11670eb52bed8b6feb06bf4b4000eac58036f7304f7c78cf0"
+    },
+    "hydra-node/golden/Environment.cbor": {
+      "bytes": 466,
+      "sha256": "25fd5138886e734b71db9f6dad30c60678febb66d59df7c5fcb399f3fbeafdbd"
+    },
+    "hydra-node/golden/FanoutMode.cbor": {
+      "bytes": 824,
+      "sha256": "a5b13ae24c8bd6ba2b078a9ec3cbaceb1e14c8514f7bcd213d072e4c19f75a23"
+    },
+    "hydra-node/golden/FanoutProgressMode.cbor": {
+      "bytes": 41,
+      "sha256": "0363504b1c1a0998147bf7b266a47c73cad0a5b29209f27504d151d3a180d870"
+    },
+    "hydra-node/golden/FinalizedHeadState.cbor": {
+      "bytes": 806,
+      "sha256": "2cfd1af9f7ee4c3513e5d4acb1a7b0a02d71da7e31303acb79a3db283ab2a019"
+    },
+    "hydra-node/golden/Greetings.cbor": {
+      "bytes": 873,
+      "sha256": "799a600ce542aefea0d82c7d7373469fd6813a2c25b6a17d09798fc7aa42e93e"
+    },
+    "hydra-node/golden/Greetings/Greetings.json": {
+      "bytes": 1876,
+      "sha256": "5da8ed10253e081b7be43394efe1f8812702f3b96a907dcf0433bb0119c0fc45"
+    },
+    "hydra-node/golden/HeadId.cbor": {
+      "bytes": 32,
+      "sha256": "82596bf4b10632a1a28f418729058581b91eb89306786c6e08be9f66ba2900d2"
+    },
+    "hydra-node/golden/HeadParameters.cbor": {
+      "bytes": 231,
+      "sha256": "2292ba1657e7d4bc34a56adf83c4d921ddf11f90542a245119a08c6ed3968724"
+    },
+    "hydra-node/golden/HeadSeed.cbor": {
+      "bytes": 34,
+      "sha256": "62ab043c7dfb95583d2a5fa3e2c7146a6a2256baa7e4732da23700d8e180ebb0"
+    },
+    "hydra-node/golden/HeadState.cbor": {
+      "bytes": 60534,
+      "sha256": "f08c1eb06df40b1175140fa739969aefceee1b7938ee808b321935637a8273a4"
+    },
+    "hydra-node/golden/HeadStatus.cbor": {
+      "bytes": 45,
+      "sha256": "33ad0dd46ad1bea70a208057ef19ced925273085d600a75ee7b1301f08a42a99"
+    },
+    "hydra-node/golden/Host.cbor": {
+      "bytes": 16,
+      "sha256": "57ce56e87b3a18cef94c14e4d4fa47161f247a29097867ee8c04223f0991cfe9"
+    },
+    "hydra-node/golden/InvalidInput.cbor": {
+      "bytes": 32,
+      "sha256": "fe296942e6314fb03156febca90a26178df9ea066e7be87b051649da76f3867b"
+    },
+    "hydra-node/golden/Message.cbor": {
+      "bytes": 15966,
+      "sha256": "6901f66e4fe759ef0de4830a648f655dcbdb015636e66f389a50dac2c2cc3be5"
+    },
+    "hydra-node/golden/Message/AckSn.json": {
+      "bytes": 283,
+      "sha256": "986234e498c843b57ff3de2ddabd9855191c9a0898c22580f7268301176cdd69"
+    },
+    "hydra-node/golden/Message/ReqDec.json": {
+      "bytes": 1036,
+      "sha256": "adfe39c9fbaac4637bd64ee7bbfa8192f81dc4e54484b5bdbce3621e17cb2261"
+    },
+    "hydra-node/golden/Message/ReqSn.json": {
+      "bytes": 599,
+      "sha256": "fa3919d5b21ec709db4ce4066629b6c51b883482b90c1fe9f17d678f76bd9f2d"
+    },
+    "hydra-node/golden/Message/ReqTx.json": {
+      "bytes": 939,
+      "sha256": "61f02551686d4f1e7bd1be93790cdcf32158d9a21f9dc5c11ee651c3e08ab3a7"
+    },
+    "hydra-node/golden/MultiSignature.cbor": {
+      "bytes": 24,
+      "sha256": "8e4add8f70abe69a26ec7d1f4ddcec37816cbfb6067114aa4189ddafbd312006"
+    },
+    "hydra-node/golden/NetworkId.cbor": {
+      "bytes": 20,
+      "sha256": "fe272bb1be8150ecec323ce02e433192f48f598a39b4aabf26b9dddaff6f850c"
+    },
+    "hydra-node/golden/NetworkInfo.cbor": {
+      "bytes": 28,
+      "sha256": "c06903ca7aa6a52b0aa303b9b2d1988fc1be6c1f15f368d16afb4e678515872c"
+    },
+    "hydra-node/golden/NetworkMagic.cbor": {
+      "bytes": 3,
+      "sha256": "589da4f671f78804e9e5342b1c8598e8a28e543b32b3146bedd0d6496a696954"
+    },
+    "hydra-node/golden/NodeId.cbor": {
+      "bytes": 13,
+      "sha256": "ae8711b2c86a7b3a52f4778d115c10cf7a4f7190c3f4d5f6d0b4b6e71c85c21e"
+    },
+    "hydra-node/golden/NodeState.cbor": {
+      "bytes": 5982,
+      "sha256": "7124af2c9f76eb29edbdd191d3a6f500f62c04108a7d23d8e79b5fcdcf40fa9c"
+    },
+    "hydra-node/golden/OnChainId.cbor": {
+      "bytes": 48,
+      "sha256": "b7f8e12392587ff46a9da1e3a4f8e55df2166c751740db4f9f78d5c1e56ac4d2"
+    },
+    "hydra-node/golden/OnChainTx.cbor": {
+      "bytes": 4974,
+      "sha256": "6866274829f07d70b92eaafea21636640b425dfa928437c6afd1421c905900da"
+    },
+    "hydra-node/golden/Party.cbor": {
+      "bytes": 42,
+      "sha256": "62d05085f4dc4d4388cc3ca6e3569823b36bd86cb165e5187dd57e340439e05b"
+    },
+    "hydra-node/golden/Party.json": {
+      "bytes": 589,
+      "sha256": "1db905f606c88f2eb44cfa4999aba16d7d2998fd2cdc64bde12110e95ecc3cfa"
+    },
+    "hydra-node/golden/PostChainTx.cbor": {
+      "bytes": 13387,
+      "sha256": "691912d7780d81eb02de7e4f3e8f3aab2a132515b380b1ac8ba638dcf362e3ca"
+    },
+    "hydra-node/golden/PostTxError.cbor": {
+      "bytes": 22561,
+      "sha256": "61fbead357549fae0971075e37cf7b7f8384fa7f2669e38f9da1f702436bd261"
+    },
+    "hydra-node/golden/ProtocolVersion.cbor": {
+      "bytes": 19,
+      "sha256": "96fd1e5e617aaed417d0735f78bb09791c38ae54c79e69b6786d1dd84d807ce3"
+    },
+    "hydra-node/golden/PubKeyHash.json": {
+      "bytes": 631,
+      "sha256": "2faf1d07152c9da8f5cc843876e7f69201317e35b737f1b068c3e3671828d728"
+    },
+    "hydra-node/golden/ReasonablySized OperationTimedOut.json": {
+      "bytes": 469,
+      "sha256": "5dbfc5c5479fc7133f21c39c692ca2365c63a67bc8be146116f3b7b20df5d4d3"
+    },
+    "hydra-node/golden/ReasonablySized SubmitL2TxResponse.json": {
+      "bytes": 469,
+      "sha256": "4e9b266745c5b174ddbcdcc515fddef0ea8c239b8071bd3d5d29e95e29e1145b"
+    },
+    "hydra-node/golden/ReasonablySized TransactionSubmitted.json": {
+      "bytes": 364,
+      "sha256": "15c022011b8ab6f494905b36eef0306f5207161860a69fadc558850d0196a7c2"
+    },
+    "hydra-node/golden/RequirementFailure.cbor": {
+      "bytes": 1096,
+      "sha256": "e97d403a16c116a17342d4ea4ed35a5a81e26114a2cca8be8d7666a6984f498e"
+    },
+    "hydra-node/golden/SeenSnapshot.cbor": {
+      "bytes": 7029,
+      "sha256": "783430ffdc6edd53f33d8944a7aa050a11b0cfd73049d481b00227a0a40228b4"
+    },
+    "hydra-node/golden/ServerOutput.cbor": {
+      "bytes": 41331,
+      "sha256": "56190af84d45258571a6a78b1033af3902158ff24f435713f4848b09b49d5969"
+    },
+    "hydra-node/golden/ServerOutput/CommitApproved.json": {
+      "bytes": 1710,
+      "sha256": "bc71ca7af03d1d6b8410fd88c1dc98e6ca02c09df79364f2389f452c83528e7d"
+    },
+    "hydra-node/golden/ServerOutput/CommitFinalized.json": {
+      "bytes": 260,
+      "sha256": "55c8244fb401c7f49942ce1822a50adf3d54c3bdeebb48c09ef4880c512537a9"
+    },
+    "hydra-node/golden/ServerOutput/CommitRecorded.json": {
+      "bytes": 354,
+      "sha256": "2d9bae548b65c9389ab319f2ac060228dbe4391024a2313add754d39b0682c44"
+    },
+    "hydra-node/golden/ServerOutput/CommitRecovered.json": {
+      "bytes": 1062,
+      "sha256": "719ffc3fce5434f189692aca207e8a334d05d7997f9c0d8bcbb8c5e3dccd4423"
+    },
+    "hydra-node/golden/ServerOutput/DecommitApproved.json": {
+      "bytes": 1068,
+      "sha256": "c4990dfa0a73de200044c7325b398873dffef8bedbe93064ad7c3dd40734304f"
+    },
+    "hydra-node/golden/ServerOutput/DecommitFinalized.json": {
+      "bytes": 203,
+      "sha256": "7923fc445b6ba9b81a59cab9cdd67c6ab2da021e44945211afa16a6b5730c8a5"
+    },
+    "hydra-node/golden/ServerOutput/DecommitInvalid.json": {
+      "bytes": 88443,
+      "sha256": "21ee0dd362e0c4e4f8215230e92b8f6a73c445d338a11e362377e10e79c8a652"
+    },
+    "hydra-node/golden/ServerOutput/DecommitRequested.json": {
+      "bytes": 3241,
+      "sha256": "f01ec0d993405f1bb80d617bd81dcf4ba7181f1872d4253130afcbdba72a997d"
+    },
+    "hydra-node/golden/ServerOutput/DepositActivated.json": {
+      "bytes": 383,
+      "sha256": "80fca299bff74a4b46d17d96bf6aa8899e09fd510a5ec7c255b97e38bc396bee"
+    },
+    "hydra-node/golden/ServerOutput/DepositExpired.json": {
+      "bytes": 382,
+      "sha256": "22979a58fe3d7501e803a0f8f404a70ee3b0e83032ef3f087e6901250f9f4e04"
+    },
+    "hydra-node/golden/ServerOutput/EventLogRotated.json": {
+      "bytes": 1778,
+      "sha256": "e36feba2ec256cd199c8a5107816eec1501b70836bcee574ca34bf7c6c26f836"
+    },
+    "hydra-node/golden/ServerOutput/HeadIsClosed.json": {
+      "bytes": 268,
+      "sha256": "932544043aa449a8a7e2188e09adba3af24769aa4ea1ae898f03ec9f07f1272f"
+    },
+    "hydra-node/golden/ServerOutput/HeadIsContested.json": {
+      "bytes": 272,
+      "sha256": "5adf19b772e0eb299d01eb990522c65fa12e1d76a3ce84bf7632845e81803c4c"
+    },
+    "hydra-node/golden/ServerOutput/HeadIsFinalized.json": {
+      "bytes": 762,
+      "sha256": "2d99eac1a708aad4684951a16547d4638b7659f57ac6bd836dc2880653c1fc03"
+    },
+    "hydra-node/golden/ServerOutput/HeadIsOpen.json": {
+      "bytes": 332,
+      "sha256": "2aed9b253480835fa66b82842a381d3e1736521882f10d0c78076df2ebf7456d"
+    },
+    "hydra-node/golden/ServerOutput/HeadPartiallyFannedOut.json": {
+      "bytes": 1343,
+      "sha256": "311b0bf0c73be46571e232eb07dac6d02848d79b970c93692753bbe572a2918c"
+    },
+    "hydra-node/golden/ServerOutput/IgnoredHeadInitializing.json": {
+      "bytes": 3613,
+      "sha256": "f9bd44bb5f57f21504bfa8a539db29661926e3ab018b8c7fd8b84fc07c1c5910"
+    },
+    "hydra-node/golden/ServerOutput/NetworkBroadcastResumed.json": {
+      "bytes": 114,
+      "sha256": "62ea2e45c39ade8453654ce5c7b62662e192de15a700830c97411be0a78ad1f5"
+    },
+    "hydra-node/golden/ServerOutput/NetworkBroadcastStalled.json": {
+      "bytes": 191,
+      "sha256": "3f3cff8ce6cd8311021c5baae8da9ebd3831cf2a2a5f51ea0c0f93486fd7f4aa"
+    },
+    "hydra-node/golden/ServerOutput/NetworkClusterIDMismatch.json": {
+      "bytes": 189,
+      "sha256": "ca00a1bc036fbaec760349d3702bb68d9101ed84870188a435e4676fe9c02822"
+    },
+    "hydra-node/golden/ServerOutput/NetworkConnected.json": {
+      "bytes": 109,
+      "sha256": "345a767336e0390ab0d4ce5c5399b9eec4c517d6b70b6ce99400049d17097ee6"
+    },
+    "hydra-node/golden/ServerOutput/NetworkDisconnected.json": {
+      "bytes": 112,
+      "sha256": "7bca8f38938ccc4709203fd2b450e414c027e0b4e2859ff9709195e3f4c65e9f"
+    },
+    "hydra-node/golden/ServerOutput/NetworkVersionMismatch.json": {
+      "bytes": 175,
+      "sha256": "8f8cb5ae339621ccd23c492ab85300b3def67e462646f840a31eb34a6ceaaf21"
+    },
+    "hydra-node/golden/ServerOutput/NodeSynced.json": {
+      "bytes": 216,
+      "sha256": "c44663bff830a2ca8cd0cfb59b471fc163a840dd795e8aafee8ff8a211b1b001"
+    },
+    "hydra-node/golden/ServerOutput/NodeUnsynced.json": {
+      "bytes": 218,
+      "sha256": "430917ae003465ded8cd6b518aa6a568d382ed885bccae2b9ec209bfb8136ad9"
+    },
+    "hydra-node/golden/ServerOutput/PeerConnected.json": {
+      "bytes": 214,
+      "sha256": "5a8fa82abcbca7372230e2594303f62b70942c6eadc814f8c05b867b33875c05"
+    },
+    "hydra-node/golden/ServerOutput/PeerDisconnected.json": {
+      "bytes": 215,
+      "sha256": "7e09f169f032b8eeed91d478432ebc87c6b2c8ed5ad06be9e7b3743685c383d6"
+    },
+    "hydra-node/golden/ServerOutput/ReadyToFanout.json": {
+      "bytes": 164,
+      "sha256": "a2f6ffab6371a18d26d773d536789f7cb7b1ac4d9918e81c0dbbf9a4e502c569"
+    },
+    "hydra-node/golden/ServerOutput/SnapshotConfirmed.json": {
+      "bytes": 4532,
+      "sha256": "84106c16b65700b0676c550aaec620df1e68613c7ae29fd4f222f3c3f8a926ce"
+    },
+    "hydra-node/golden/ServerOutput/SnapshotSideLoaded.json": {
+      "bytes": 201,
+      "sha256": "026c5145460063d6b3e4a5409c1015ce63242e84fbd5db2b51636c0529e356df"
+    },
+    "hydra-node/golden/ServerOutput/TxInvalid.json": {
+      "bytes": 3984,
+      "sha256": "80a5d75424fa5129455791c20f4c3f8fce8bca0a07a1401f076eada9d688db9e"
+    },
+    "hydra-node/golden/ServerOutput/TxValid.json": {
+      "bytes": 253,
+      "sha256": "7864ae4cf8f672f792da81415375bea8e67c707a98f5ffc0f87690e317bc9021"
+    },
+    "hydra-node/golden/SideLoadRequirementFailure.cbor": {
+      "bytes": 2974,
+      "sha256": "426722036b6530d6264aaca2c45a4ebc3fe26d61b3668a0c5a9e8c400a9e2aa3"
+    },
+    "hydra-node/golden/Signature.cbor": {
+      "bytes": 83,
+      "sha256": "1f01e9ab11c798a1015a9b2f423cfe7dcbbb6e4cde10d5379248fedd85706cea"
+    },
+    "hydra-node/golden/Signed.cbor": {
+      "bytes": 4614,
+      "sha256": "7d620635db643e1b814d8092855be9840b48593dc96de64a5564139d4339d501"
+    },
+    "hydra-node/golden/Snapshot.cbor": {
+      "bytes": 24706,
+      "sha256": "09bb8c3085905ca193e32d8251988728ac6f64cd971bfe6d155349cb7665a98c"
+    },
+    "hydra-node/golden/SnapshotNumber.cbor": {
+      "bytes": 24,
+      "sha256": "8d720ded7c1f3eedb17bd51e7f43922ab62ba3adda3ea0a6f0654a27fbad0107"
+    },
+    "hydra-node/golden/SnapshotVersion.cbor": {
+      "bytes": 25,
+      "sha256": "e7c75819669738abe54ce9446500919d0996d7dfc93f0510a0f36dc5825bded3"
+    },
+    "hydra-node/golden/StallReason.cbor": {
+      "bytes": 25,
+      "sha256": "bb4177580c37d5377b59997f5d91a8a142140610f9d5f894a212aee2240dad07"
+    },
+    "hydra-node/golden/StateEvent.cbor": {
+      "bytes": 88454,
+      "sha256": "d40bb604bc806d506cd25b8e234886e7f6e0cbbffa712108bb504e74da5d762f"
+    },
+    "hydra-node/golden/SyncedStatus.cbor": {
+      "bytes": 20,
+      "sha256": "fbe39868ffad5afbc26676fcb6fe4e4ac15bccd439b299b700f7867eb9c6d12a"
+    },
+    "hydra-node/golden/TimedServerOutput.cbor": {
+      "bytes": 84,
+      "sha256": "ed2606024bb37a83309666d2d065bdc51d23bff29abfbe788940a6024669bf20"
+    },
+    "hydra-node/golden/UnsyncedPeriod.cbor": {
+      "bytes": 26,
+      "sha256": "0d2f220cff497a166c656c20aad333a0f62ff1295ef4d52134b76196333c6217"
+    },
+    "hydra-node/golden/ValidationError.cbor": {
+      "bytes": 19,
+      "sha256": "4d5fd6254e859b39e72ead83e2e512100003b737e242da1c26337277f7fa6400"
+    },
+    "hydra-node/golden/VerificationKey HydraKey.json": {
+      "bytes": 429,
+      "sha256": "181ca471cd0c22cfaafe3d4bcf5ed95c91321e6cdf5901416d7fc2816a321479"
+    },
+    "hydra-node/golden/WhichEtcd.cbor": {
+      "bytes": 26,
+      "sha256": "1c7556a3fb4f23b4bbc3c05654290afc0353594f568bc77f9f1b9923bf8a7f59"
+    },
+    "hydra-tx/golden/ReasonablySized (Tx ConwayEra).json": {
+      "bytes": 50822,
+      "sha256": "4d2848cad25bb006f84dbcd708114cadad52c4b81de2c366148739a7ea07d158"
+    },
+    "hydra-tx/test/Hydra/Tx/AccumulatorSpec.hs": {
+      "bytes": 16351,
+      "sha256": "2e70f6cc3a5db528a4f7521b1fb1370a5fe1b94c1c4981eeff6fe21f21d21b3f"
+    }
+  },
+  "groups": {
+    "api-json": [
+      "hydra-node/golden/AssetName.json",
+      "hydra-node/golden/AuthLog.json",
+      "hydra-node/golden/ClientInput/Close.json",
+      "hydra-node/golden/ClientInput/Contest.json",
+      "hydra-node/golden/ClientInput/Decommit.json",
+      "hydra-node/golden/ClientInput/Fanout.json",
+      "hydra-node/golden/ClientInput/Init.json",
+      "hydra-node/golden/ClientInput/NewTx.json",
+      "hydra-node/golden/ClientInput/PartialFanout.json",
+      "hydra-node/golden/ClientInput/Recover.json",
+      "hydra-node/golden/ClientInput/SafeClose.json",
+      "hydra-node/golden/ClientInput/SideLoadSnapshot.json",
+      "hydra-node/golden/Greetings/Greetings.json",
+      "hydra-node/golden/Message/AckSn.json",
+      "hydra-node/golden/Message/ReqDec.json",
+      "hydra-node/golden/Message/ReqSn.json",
+      "hydra-node/golden/Message/ReqTx.json",
+      "hydra-node/golden/Party.json",
+      "hydra-node/golden/PubKeyHash.json",
+      "hydra-node/golden/ReasonablySized OperationTimedOut.json",
+      "hydra-node/golden/ReasonablySized SubmitL2TxResponse.json",
+      "hydra-node/golden/ReasonablySized TransactionSubmitted.json",
+      "hydra-node/golden/ServerOutput/CommitApproved.json",
+      "hydra-node/golden/ServerOutput/CommitFinalized.json",
+      "hydra-node/golden/ServerOutput/CommitRecorded.json",
+      "hydra-node/golden/ServerOutput/CommitRecovered.json",
+      "hydra-node/golden/ServerOutput/DecommitApproved.json",
+      "hydra-node/golden/ServerOutput/DecommitFinalized.json",
+      "hydra-node/golden/ServerOutput/DecommitInvalid.json",
+      "hydra-node/golden/ServerOutput/DecommitRequested.json",
+      "hydra-node/golden/ServerOutput/DepositActivated.json",
+      "hydra-node/golden/ServerOutput/DepositExpired.json",
+      "hydra-node/golden/ServerOutput/EventLogRotated.json",
+      "hydra-node/golden/ServerOutput/HeadIsClosed.json",
+      "hydra-node/golden/ServerOutput/HeadIsContested.json",
+      "hydra-node/golden/ServerOutput/HeadIsFinalized.json",
+      "hydra-node/golden/ServerOutput/HeadIsOpen.json",
+      "hydra-node/golden/ServerOutput/HeadPartiallyFannedOut.json",
+      "hydra-node/golden/ServerOutput/IgnoredHeadInitializing.json",
+      "hydra-node/golden/ServerOutput/NetworkBroadcastResumed.json",
+      "hydra-node/golden/ServerOutput/NetworkBroadcastStalled.json",
+      "hydra-node/golden/ServerOutput/NetworkClusterIDMismatch.json",
+      "hydra-node/golden/ServerOutput/NetworkConnected.json",
+      "hydra-node/golden/ServerOutput/NetworkDisconnected.json",
+      "hydra-node/golden/ServerOutput/NetworkVersionMismatch.json",
+      "hydra-node/golden/ServerOutput/NodeSynced.json",
+      "hydra-node/golden/ServerOutput/NodeUnsynced.json",
+      "hydra-node/golden/ServerOutput/PeerConnected.json",
+      "hydra-node/golden/ServerOutput/PeerDisconnected.json",
+      "hydra-node/golden/ServerOutput/ReadyToFanout.json",
+      "hydra-node/golden/ServerOutput/SnapshotConfirmed.json",
+      "hydra-node/golden/ServerOutput/SnapshotSideLoaded.json",
+      "hydra-node/golden/ServerOutput/TxInvalid.json",
+      "hydra-node/golden/ServerOutput/TxValid.json",
+      "hydra-node/golden/VerificationKey HydraKey.json"
+    ],
+    "cbor": [
+      "hydra-node/golden/ApiTransactionTimeout.cbor",
+      "hydra-node/golden/ChainEvent.cbor",
+      "hydra-node/golden/ChainPoint.cbor",
+      "hydra-node/golden/ChainPointTime.cbor",
+      "hydra-node/golden/ChainSlot.cbor",
+      "hydra-node/golden/ChainStateAt.cbor",
+      "hydra-node/golden/ClientInput.cbor",
+      "hydra-node/golden/ClientMessage.cbor",
+      "hydra-node/golden/ConfirmedSnapshot.cbor",
+      "hydra-node/golden/Connectivity.cbor",
+      "hydra-node/golden/ContestationPeriod.cbor",
+      "hydra-node/golden/DecommitInvalidReason.cbor",
+      "hydra-node/golden/Deposit.cbor",
+      "hydra-node/golden/DepositPeriod.cbor",
+      "hydra-node/golden/DepositStatus.cbor",
+      "hydra-node/golden/Environment.cbor",
+      "hydra-node/golden/FanoutMode.cbor",
+      "hydra-node/golden/FanoutProgressMode.cbor",
+      "hydra-node/golden/FinalizedHeadState.cbor",
+      "hydra-node/golden/Greetings.cbor",
+      "hydra-node/golden/HeadId.cbor",
+      "hydra-node/golden/HeadParameters.cbor",
+      "hydra-node/golden/HeadSeed.cbor",
+      "hydra-node/golden/HeadState.cbor",
+      "hydra-node/golden/HeadStatus.cbor",
+      "hydra-node/golden/Host.cbor",
+      "hydra-node/golden/InvalidInput.cbor",
+      "hydra-node/golden/Message.cbor",
+      "hydra-node/golden/MultiSignature.cbor",
+      "hydra-node/golden/NetworkId.cbor",
+      "hydra-node/golden/NetworkInfo.cbor",
+      "hydra-node/golden/NetworkMagic.cbor",
+      "hydra-node/golden/NodeId.cbor",
+      "hydra-node/golden/NodeState.cbor",
+      "hydra-node/golden/OnChainId.cbor",
+      "hydra-node/golden/OnChainTx.cbor",
+      "hydra-node/golden/Party.cbor",
+      "hydra-node/golden/PostChainTx.cbor",
+      "hydra-node/golden/PostTxError.cbor",
+      "hydra-node/golden/ProtocolVersion.cbor",
+      "hydra-node/golden/RequirementFailure.cbor",
+      "hydra-node/golden/SeenSnapshot.cbor",
+      "hydra-node/golden/ServerOutput.cbor",
+      "hydra-node/golden/SideLoadRequirementFailure.cbor",
+      "hydra-node/golden/Signature.cbor",
+      "hydra-node/golden/Signed.cbor",
+      "hydra-node/golden/Snapshot.cbor",
+      "hydra-node/golden/SnapshotNumber.cbor",
+      "hydra-node/golden/SnapshotVersion.cbor",
+      "hydra-node/golden/StallReason.cbor",
+      "hydra-node/golden/StateEvent.cbor",
+      "hydra-node/golden/SyncedStatus.cbor",
+      "hydra-node/golden/TimedServerOutput.cbor",
+      "hydra-node/golden/UnsyncedPeriod.cbor",
+      "hydra-node/golden/ValidationError.cbor",
+      "hydra-node/golden/WhichEtcd.cbor"
+    ],
+    "commitments": [
+      "hydra-tx/test/Hydra/Tx/AccumulatorSpec.hs"
+    ],
+    "ledger": [
+      "hydra-tx/golden/ReasonablySized (Tx ConwayEra).json"
+    ],
+    "signatures": [
+      "hydra-node/golden/AuthLog.json",
+      "hydra-node/golden/MultiSignature.cbor",
+      "hydra-node/golden/Party.json",
+      "hydra-node/golden/Signature.cbor",
+      "hydra-node/golden/Signed.cbor",
+      "hydra-node/golden/VerificationKey HydraKey.json"
+    ]
+  },
+  "hydra_node_image": "ghcr.io/cardano-scaling/hydra-node:2.5.0",
+  "hydra_node_version": "2.5.0",
+  "note": "All files are upstream test/golden artifacts at the pinned commit; see docs/ref-harness.md for how each group is turned into vectors.",
+  "repo": "cardano-scaling/hydra"
+}
