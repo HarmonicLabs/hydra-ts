@@ -2423,6 +2423,17 @@ function rebuildLocalUTxO(snapshot: Snapshot, version: bigint, txs: readonly Uin
   return utxo;
 }
 
+function snapshotDecommitPayload(
+  snapshot: Snapshot,
+  reserved: Uint8Array | null,
+  allTxs: TxMap,
+): Uint8Array | null {
+  if (snapshot.utxoToDecommit === null || snapshot.utxoToDecommit.length === 0) return null;
+  if (reserved !== null && matchesSnapshotDecommit(snapshot, reserved)) return reserved;
+  for (const tx of allTxs.values()) if (matchesSnapshotDecommit(snapshot, tx)) return tx;
+  return null;
+}
+
 function replayEventChs(
   settledDeposit: SnapshotUTxO,
   event: StateChanged,
@@ -2533,23 +2544,31 @@ function replayEventChs(
         snapshot.utxoToDecommit !== null,
         chs.finalizedDecommit,
       );
-      // ReconcileConfirmedSnapshot: if a pending decommit matches the confirmed
-      // snapshot it stays reserved; otherwise it is released/rejected. Without
-      // a decommit the local ledger state is unchanged.
+      // ReconcileConfirmedSnapshot (Transactions.hs): find the payload matching
+      // the confirmed snapshot decommit, prune it from allTxs, then settle the
+      // reservation exactly as the transaction update does.
+      const payload = snapshotDecommitPayload(snapshot, chs.decommitTx, chs.allTxs);
+      const prunedAllTxs =
+        payload === null
+          ? chs.allTxs
+          : new Map(
+              [...chs.allTxs].filter(([key]) => key !== txIdHexOfTx(payload)),
+            );
+      const settling = settlingDecommit(snapshots.version, signed);
+      const authorised = settling ? payload : null;
+      const rebuilt = rebuildLocalUTxO(snapshot, chs.version, chs.localTxs);
       let decommitTx = chs.decommitTx;
       let localUTxO = chs.localUTxO;
-      if (decommitTx !== null) {
-        const carries = settlingDecommit(snapshots.version, signed) && matchesSnapshotDecommit(snapshot, decommitTx);
-        if (!carries) {
-          const rebuilt = rebuildLocalUTxO(snapshot, chs.version, chs.localTxs);
-          if (txInputsAvailableLocal(decommitTx, rebuilt)) {
-            decommitTx = null;
-            localUTxO = rebuilt;
-          } else {
-            decommitTx = null;
-            localUTxO = rebuilt;
-          }
-        }
+      let allTxs = prunedAllTxs;
+      if (chs.decommitTx === null) {
+        decommitTx = authorised;
+      } else if (settling && matchesSnapshotDecommit(snapshot, chs.decommitTx)) {
+        decommitTx = chs.decommitTx; // carries: reservation retained
+      } else if (!settling && txInputsAvailableLocal(chs.decommitTx, rebuilt)) {
+        decommitTx = chs.decommitTx; // keep reservation on latest base
+      } else {
+        localUTxO = rebuilt;
+        decommitTx = authorised; // settle authorised payload (null when unavailable/not settling)
       }
       const nextSnapshots: SnapshotState = {
         ...snapshots,
@@ -2570,13 +2589,18 @@ function replayEventChs(
         finalizedDecommit,
         decommitTx,
         localUTxO,
+        allTxs,
       };
     }
     case "CommitFinalized": {
       const commit = retainFinalizedCommit(slot, event.depositTxId, chs.confirmedSnapshot, chs.finalizedCommit);
       const advanced = event.newVersion > chs.version;
       if (!advanced) {
-        return { ...chs, finalizedCommit: commit };
+        const selected =
+          chs.currentDepositTxId !== null && bytesEqual(chs.currentDepositTxId, event.depositTxId)
+            ? null
+            : chs.currentDepositTxId;
+        return { ...chs, finalizedCommit: commit, currentDepositTxId: selected };
       }
       const snapshots = { ...snapshotStateOfChs(chs, slot), version: chs.version };
       const selection = recomputeCommitSelection(snapshots, null);
@@ -2632,13 +2656,16 @@ function replayEventChs(
           ? []
           : settledUTxO(chs.version, confirmed.snapshot);
       const selection = recomputeCommitSelection(snapshots, null);
+      // ResetTransactionState keeps authorised payload when the confirmed snapshot is settling.
+      const settling = settlingDecommit(chs.version, confirmed);
+      const payload = settling ? snapshotDecommitPayload(getSnapshot(confirmed), chs.decommitTx, chs.allTxs) : null;
       return {
         ...chs,
         localUTxO,
         localTxs: [],
         allTxs: new Map(),
         seenSnapshot: seen,
-        decommitTx: null,
+        decommitTx: payload,
         currentDepositTxId: selection,
       };
     }
@@ -2703,7 +2730,7 @@ function replayEventChs(
   }
 }
 
-const MAX_TXS_PER_SNAPSHOT = 10; // Hydra.HeadLogic.Snapshot.Request.maxTxsPerSnapshot
+const MAX_TXS_PER_SNAPSHOT = 4000; // Hydra.HeadLogic.Snapshot.Request.maxTxsPerSnapshot
 
 function withoutTxInputsLocal(tx: Uint8Array, utxo: SnapshotUTxO): SnapshotUTxO {
   return withoutTxInputs(tx, utxo);

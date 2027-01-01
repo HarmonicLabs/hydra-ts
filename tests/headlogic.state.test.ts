@@ -272,7 +272,7 @@ describe("golden state CBOR codecs", () => {
     const open = samples[1]!;
     expect(open.kind).toBe("Open");
     if (open.kind === "Open") {
-      expect(chainStateSlot(open.state.chainState)).toBe(chainStateSlot(open.state.chainState));
+      expect(chainStateSlot(open.state.chainState)).toBe(16n);
       expect(headIdOf(open)).toEqual(open.state.headId);
       expect(headIdOf(open)!.equals(open.state.headId)).toBe(true);
     }
@@ -408,11 +408,31 @@ describe("golden state JSON roundtrips", () => {
     for (const s of samples) {
       const json = stateEventToJson(s);
       const back = stateEventFromJson(json);
-      expect(JSON.stringify(stateEventToJson(back))).toBe(JSON.stringify(json));
-      expect(back.stateChanged.kind).toBe(s.stateChanged.kind);
       expect(back.eventId).toBe(s.eventId);
       expect(back.time).toEqual(s.time);
+      expect(JSON.stringify(stateEventToJson(back))).toBe(JSON.stringify(json));
+      expect(hex(encodeStateEvent(back))).toBe(hex(encodeStateEvent(s)));
     }
+  });
+
+  test("SnapshotTransactionsRequested codec roundtrips CBOR and JSON (not in golden vector)", () => {
+    const event = {
+      eventId: 7n,
+      time: utcTime(2027, 1, 0n),
+      stateChanged: {
+        kind: "SnapshotTransactionsRequested",
+        snapshotNumber: 12n,
+        transactionIds: [new Uint8Array(32).fill(0x11), new Uint8Array(32).fill(0x22)],
+      },
+    } as const;
+    const bytes = encodeStateEvent(event);
+    const cborBack = decodeStateEventBytes(bytes);
+    expect(hex(encodeStateEvent(cborBack))).toBe(hex(bytes));
+    expect(cborBack.stateChanged).toEqual(event.stateChanged);
+    const json = stateEventToJson(event);
+    const jsonBack = stateEventFromJson(json);
+    expect(jsonBack.stateChanged).toEqual(event.stateChanged);
+    expect(hex(encodeStateEvent(jsonBack))).toBe(hex(bytes));
   });
 
   test("stateEvent JSON string codec helpers mirror CBOR sample list", () => {
