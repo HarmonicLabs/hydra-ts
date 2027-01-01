@@ -688,9 +688,9 @@ export function settlingCommitAtPeriod(
   if (version !== prev.version || prev.utxoToCommit === null) return null;
   if (prev.depositTxId !== null) {
     const deposit = pendingDeposits.get(depositKey(prev.depositTxId));
-    if (deposit !== undefined && utcLessOrEqual(chainTime, utcAdd(chainTime, 0n))) {
-      // compare chainTime <= deposit.deadline + depositPeriod
-      if (utcLessOrEqual(chainTime, utcAddPicos(deposit.deadline, depositPeriod))) {
+    if (deposit !== undefined) {
+      // chainTime <= addUTCTime (toNominalDiffTime depositPeriod) deadline
+      if (utcEpochPicos(chainTime) <= utcEpochPicos(deposit.deadline) + depositPeriod) {
         return {
           kind: "ContinueCommit",
           depositTxId: prev.depositTxId,
@@ -702,33 +702,10 @@ export function settlingCommitAtPeriod(
   return { kind: "DropCommit" };
 }
 
-function utcLessOrEqual(a: UtcTime, b: UtcTime): boolean {
-  return !utcBefore(b, a);
-}
-
-function utcAdd(time: UtcTime, _delta: bigint): UtcTime {
-  return time;
-}
-
-/** `addUTCTime (toNominalDiffTime depositPeriod) deadline` (picos -> UTCTime). */
-function utcAddPicos(time: UtcTime, deltaPicos: bigint): UtcTime {
-  // Compare in total picoseconds since year/day/picos representation.
-  const dayPicos = 86400n * 1_000_000_000_000n;
-  const leap = isLeapYearNumber(Number(time.year));
-  const days = daysFromCivilNumber(Number(time.year), 1, 1);
-  const epochPicos =
-    BigInt(days) * dayPicos +
-    BigInt(Number(time.dayOfYear) - 1) * dayPicos +
-    time.picos;
-  const shifted = epochPicos + deltaPicos;
-  const secs = shifted >= 0n ? shifted / 1_000_000_000_000n : (shifted - 999_999_999_999n) / 1_000_000_000_000n;
-  const fracPicos = shifted - secs * 1_000_000_000_000n;
-  const day = secs >= 0n ? secs / 86400n : (secs - 86399n) / 86400n;
-  const secOfDay = secs - day * 86400n;
-  void leap;
-  const [year, month, dom] = civilFromDaysNumber(Number(day));
-  const doy = dayOfYearOfNumber(year, month, dom);
-  return { year: BigInt(year), dayOfYear: BigInt(doy), picos: secOfDay * 1_000_000_000_000n + fracPicos };
+/** Seconds since 1970-01-01 (UTC dayOfYear is 1-based) as exact picoseconds. */
+function utcEpochPicos(time: UtcTime): bigint {
+  const days = daysFromCivilNumber(Number(time.year), 1, 1) + Number(time.dayOfYear) - 1;
+  return BigInt(days) * 86_400_000_000_000_000n + time.picos;
 }
 
 function isLeapYearNumber(y: number): boolean {
@@ -829,7 +806,11 @@ export function buildRequest(
     }
     return withoutDeposit();
   }
-  const canAbsorb = (deposited: SnapshotUTxO): boolean => absorbable(utxo, candidates, deposited);
+  const canAbsorb = (deposited: SnapshotUTxO): boolean => {
+    if (!absorbable(utxo, candidates, deposited)) return false;
+    const ordinary = requestable(utxo, null, null);
+    return checkSnapshotCapacity(limits, ordinary.after, deposited, null).ok;
+  };
   const selected = selectNextDeposit(
     canAbsorb,
     pendingDeposits,
@@ -840,11 +821,10 @@ export function buildRequest(
     const deposit = pendingDeposits.get(depositKey(selected));
     if (deposit !== undefined) {
       const ordinary = requestable(utxo, null, null);
-      const after = ordinary.after;
-      const candidateReq = makeRequest(ordinary.txs, null, selected);
-      if (checkSnapshotCapacity(limits, after, deposit.deposited, null).ok) {
-        return { request: candidateReq, useful: true };
-      }
+      return {
+        request: makeRequest(ordinary.txs, null, selected),
+        useful: true,
+      };
     }
   }
   return withoutDeposit();

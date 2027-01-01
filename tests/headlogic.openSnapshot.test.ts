@@ -99,6 +99,7 @@ import {
   verifyCandidate,
   verifyMultiSignatureBytes,
   snapshotTopology,
+  settlingCommitAtPeriod,
   isLeader,
   snapshotPhaseOfSeen,
   type RuleEnvironment,
@@ -1381,6 +1382,82 @@ describe("snapshot request selection (Snapshot/Request.hs)", () => {
     expect(built!.request.selectedTransactions.length).toBe(0);
     // useful stays true: the empty request prunes the blocked transaction.
     expect(built!.useful).toBe(true);
+  });
+
+  test("settlingCommitAtPeriod continues before deadline + depositPeriod and drops after", () => {
+    const committed = snapshot({
+      headId: HEAD_ID,
+      version: 0n,
+      number: 1n,
+      confirmed: [],
+      utxo: [INIT_ENTRY],
+      utxoToCommit: [DEPOSIT_ENTRY],
+      depositTxId: DEPOSIT_TXID,
+      utxoToDecommit: null,
+    });
+    const deposit: Deposit = {
+      headId: HEAD_ID,
+      deposited: [DEPOSIT_ENTRY],
+      created: utcTime(1970, 1, 0n),
+      deadline: utcTime(1970, 1, 0n),
+      status: "Active",
+    };
+    const pending: PendingDeposits = new Map([[bytesToHex(DEPOSIT_TXID), deposit]]);
+    const before = settlingCommitAtPeriod(
+      3_600_000_000_000_000n,
+      0n,
+      utcTime(1970, 1, 0n),
+      pending,
+      committed,
+    );
+    expect(before?.kind).toBe("ContinueCommit");
+    const after = settlingCommitAtPeriod(
+      3_600_000_000_000_000n,
+      0n,
+      utcTime(1970, 1, 2n * 3_600_000_000_000_000n),
+      pending,
+      committed,
+    );
+    expect(after).toEqual({ kind: "DropCommit" });
+    const droppedNoId = settlingCommitAtPeriod(
+      3_600_000_000_000_000n,
+      0n,
+      utcTime(1970, 1, 0n),
+      pending,
+      { ...committed, depositTxId: null },
+    );
+    expect(droppedNoId).toEqual({ kind: "DropCommit" });
+  });
+
+  test("buildRequest falls back to the ordinary request when the deposit cannot fit beside it", () => {
+    const deposit: Deposit = {
+      headId: HEAD_ID,
+      deposited: [DEPOSIT_ENTRY],
+      created: utcTime(1970, 1, 0n),
+      deadline: utcTime(1970, 1, 3_600_000_000_000_000n),
+      status: "Active",
+    };
+    const pending: PendingDeposits = new Map([[bytesToHex(DEPOSIT_TXID), deposit]]);
+    const ctx = {
+      contextVersion: 0n,
+      contextSnapshot: initialSnapshot,
+      contextTransactions: [tx1],
+      contextDeposits: pending,
+      contextSelectedDeposit: null,
+      contextDecommit: { kind: "NoDecommit" as const },
+      contextSettlingCommit: null,
+    };
+    // count 1: ordinary request has 1 output; adding the deposit output would make 2.
+    const tooSmall = buildRequest({ count: 1 }, ctx);
+    expect(tooSmall).not.toBeNull();
+    expect(tooSmall!.request.selectedDeposit).toBeNull();
+    expect(tooSmall!.request.selectedTransactions.length).toBe(1);
+    // count 2: ordinary request + deposit output fit together.
+    const fits = buildRequest({ count: 2 }, ctx);
+    expect(fits).not.toBeNull();
+    expect(fits!.request.selectedDeposit).not.toBeNull();
+    expect(bytesToHex(fits!.request.selectedDeposit!)).toBe(bytesToHex(DEPOSIT_TXID));
+    expect(fits!.useful).toBe(true);
   });
 });
 
