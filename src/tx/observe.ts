@@ -361,14 +361,31 @@ export interface DecodedClosedDatum {
   readonly headAdaOverhead: bigint;
 }
 
-export type DecodedHeadState = DecodedOpenDatum | DecodedClosedDatum;
+export type DecodedHeadState =
+  | DecodedOpenDatum
+  | DecodedClosedDatum
+  | DecodedFinalDatum
+  | DecodedFanoutProgressDatum;
+
+export interface DecodedFinalDatum {
+  readonly kind: "Final";
+}
+
+export interface DecodedFanoutProgressDatum {
+  readonly kind: "FanoutProgress";
+  readonly headId: Uint8Array;
+  readonly parties: Uint8Array[];
+  readonly contestationDeadlineMs: bigint;
+  readonly accumulatorCommitment: Uint8Array;
+  readonly headAdaOverhead: bigint;
+}
 
 /**
  * `HeadState.State` FromData (strict): `Open = Constr 0 [OpenDatum]`,
- * `Closed = Constr 1 [ClosedDatum]`; `OpenDatum` has 8 fields and `ClosedDatum`
- * 10 fields as in HeadState.hs. Fails (null) exactly when
- * `PlutusTx.fromData State` would fail, so `matchHeadOutput` skips outputs with
- * unparseable datum like Haskell `findFirst`.
+ * `Closed = Constr 1 [ClosedDatum]`, `Final = Constr 2 []`,
+ * `FanoutProgress = Constr 3 [FanoutProgressDatum]`; returns null exactly
+ * when `PlutusTx.fromData State` would fail, so `matchHeadOutput` stops at the
+ * first parseable head output like Haskell `findFirst`.
  */
 export function decodeHeadState(data: Data): DecodedHeadState | null {
   if (!(data instanceof DataConstr)) return null;
@@ -492,6 +509,47 @@ export function decodeHeadState(data: Data): DecodedHeadState | null {
       version,
       snapshotNumber,
       contesters,
+      contestationDeadlineMs,
+      accumulatorCommitment,
+      headAdaOverhead,
+    };
+  }
+  if (data.constr === 2n) {
+    if (data.fields.length !== 0) return null;
+    return { kind: "Final" };
+  }
+  if (data.constr === 3n) {
+    if (data.fields.length !== 1) return null;
+    const inner = requireDataConstr(data.fields[0]!, 0n, 5);
+    if (inner === null) return null;
+    const [headIdData, partiesData, deadlineData, accCommitData, overheadData] = inner.fields;
+    if (
+      headIdData === undefined ||
+      partiesData === undefined ||
+      deadlineData === undefined ||
+      accCommitData === undefined ||
+      overheadData === undefined
+    ) {
+      return null;
+    }
+    const headId = dataB(headIdData);
+    const parties = parseBytesList(partiesData);
+    const contestationDeadlineMs = dataI(deadlineData);
+    const accumulatorCommitment = dataB(accCommitData);
+    const headAdaOverhead = dataI(overheadData);
+    if (
+      headId === null ||
+      parties === null ||
+      contestationDeadlineMs === null ||
+      accumulatorCommitment === null ||
+      headAdaOverhead === null
+    ) {
+      return null;
+    }
+    return {
+      kind: "FanoutProgress",
+      headId,
+      parties,
       contestationDeadlineMs,
       accumulatorCommitment,
       headAdaOverhead,

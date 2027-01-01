@@ -113,6 +113,7 @@ import {
 import { depositPeriodFromSeconds, type HeadParameters } from "../src/wire/headTypes";
 import {
   decodeBlockTransactions,
+  decodeHeadState,
   decodeObservedTx,
   observeHeadTx,
   observeHeadTxWithReason,
@@ -212,6 +213,18 @@ function closedDatumValue(args: {
     accumulatorCommitment: emptyAccumulatorCommitment(),
     headAdaOverhead: args.overhead ?? ADA_OVERHEAD,
   });
+}
+
+function fanoutProgressDatumValue(deadlineMs: bigint): DataConstr {
+  return new DataConstr(3n, [
+    new DataConstr(0n, [
+      new DataB(HEAD_ID),
+      new DataList(HEAD_PARAMS.parties.map((party) => partyToChainData(party))),
+      new DataI(deadlineMs),
+      new DataB(emptyAccumulatorCommitment()),
+      new DataI(ADA_OVERHEAD),
+    ]),
+  ]);
 }
 
 function headConwayOut(datum: DataConstr): ConwayTxOut {
@@ -479,6 +492,43 @@ test("Init malformed datum reports NotAnInitReason but still observes fallback",
   expect(result.observation.tag).toBe("NoHeadTx");
   expect(result.notAnInitReason).toBe("InvalidInitialVersion");
   expect(isMalformedInit(result.notAnInitReason!)).toBe(true);
+});
+
+test("decodeHeadState parses Final/FanoutProgress; first parseable non-Open head datum blocks Init (NotAHeadDatum)", () => {
+  expect(decodeHeadState(new DataConstr(2n, []))?.kind).toBe("Final");
+  expect(decodeHeadState(new DataConstr(2n, [new DataI(0n)]))).toBeNull();
+
+  const progressDatum = fanoutProgressDatumValue(1_900_000_000_000n);
+  const parsedProgress = decodeHeadState(progressDatum);
+  expect(parsedProgress?.kind).toBe("FanoutProgress");
+  if (parsedProgress?.kind !== "FanoutProgress") throw new Error("expected FanoutProgress");
+  expect(parsedProgress.headId).toEqual(HEAD_ID);
+  expect(parsedProgress.parties.length).toBe(HEAD_PARAMS.parties.length);
+  expect(parsedProgress.contestationDeadlineMs).toBe(1_900_000_000_000n);
+  expect(parsedProgress.accumulatorCommitment).toEqual(emptyAccumulatorCommitment());
+  expect(parsedProgress.headAdaOverhead).toBe(ADA_OVERHEAD);
+  expect(decodeHeadState(new DataConstr(3n, [new DataConstr(0n, [new DataB(HEAD_ID)])]))).toBeNull();
+
+  // Haskell findFirst stops at output 0 because Constr 3 parses as HeadState.State;
+  // its kind is not Open, so Init returns NotAHeadDatum instead of scanning on to output 1.
+  const progressOut = new ConwayTxOut({
+    address: HEAD_ADDR,
+    value: headOutputValue(),
+    datum: progressDatum,
+  });
+  const validOpenLater = new ConwayTxOut({
+    address: HEAD_ADDR,
+    value: headOutputValue(),
+    datum: openDatum(0n),
+  });
+  const multiOutTx = makeConwayTx({
+    inputs: [SEED_REF],
+    outputs: [progressOut, validOpenLater],
+    mint: tokensUnderHeadPolicy(),
+  });
+  const { observation, result: multiResult } = observeConwayFixture(multiOutTx, []);
+  expect(observation.tag).toBe("NoHeadTx");
+  expect(multiResult.notAnInitReason).toBeNull();
 });
 
 // ---------------------------------------------------------------------------
