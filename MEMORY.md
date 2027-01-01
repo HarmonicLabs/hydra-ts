@@ -44,6 +44,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · default · 14-script-catalogue · gate 5131aed9fd05aafe · passed
 - 2026-12-31 · default · 14-script-catalogue · gate 4821f57ed02e958a · passed
 - 2027-01-01 · default · 15-tx-init · gate b3bcfa8b38b584fa · passed
+- 2027-01-01 · default · 16-tx-commit-draft · gate c296a77eb5d1491b · passed
 
 ## Dead ends
 
