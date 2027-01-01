@@ -60,6 +60,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-01 · default · 25-headlogic-deposits-fanout · gate 2b542445d0392cf3 · passed
 - 2027-01-01 · default · 26-headlogic-trace · gate 2895ad7eb31b372a · passed
 - 2027-01-01 · default · 27-event-store-sqlite · gate 15cc89ddfb434d77 · passed
+- 2027-01-01 · default · 28-cli-config · gate 9a130af20b408d14 · passed
 
 ## Dead ends
 
