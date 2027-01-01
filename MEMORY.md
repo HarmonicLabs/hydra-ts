@@ -54,6 +54,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-01 · default · 19-tx-fanout-recover · gate d840ce7a5969557f · passed
 - 2027-01-01 · default · 20-tx-observe · gate eb6e5d3618546aa4 · passed
 - 2027-01-01 · default · 21-headlogic-state-types · gate 61addf151ea98c42 · passed
+- 2027-01-01 · default · 22-headlogic-open-snapshot · gate 326f4238dd1da0c3 · passed
 
 ## Dead ends
 
