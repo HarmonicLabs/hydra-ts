@@ -44,8 +44,6 @@ import type {
 import type { ConfirmedSnapshot } from "../wire/snapshot";
 import {
   getSnapshot,
-  settledUTxO,
-  settlingDecommit,
   type CoordinatedHeadState,
 } from "./state";
 import {
@@ -60,17 +58,16 @@ import {
   type WaitReason,
 } from "./types";
 import {
+  applyTxTo,
   changeLabel,
-  checkDecommitCapacity,
   checkSnapshotCapacity,
   namesNoneOf,
   producedUTxO,
   progApplyTransaction,
-  progChange,
-  progEmit,
-  progSuspend,
   progTrace,
   txIdOf,
+  validateAdmission,
+  type AdmissionFailure,
   type ApplyOutcome,
   type ProgramGen,
   type TraceStep,
@@ -284,32 +281,17 @@ export function decrementEffectFrom(
 }
 
 // ---------------------------------------------------------------------------
-// Decommit admission helpers (Rules/Decommit.hs) bound to the ledger
+// Decommit admission (Rules/Decommit.hs) bound to the ledger
 // ---------------------------------------------------------------------------
 
-export interface DecommitAdmissionOk {
-  readonly ok: true;
-  readonly tx: Tx;
-  readonly after: SnapshotUTxO;
-}
-
-export interface DecommitAdmissionRefused {
-  readonly ok: false;
-  readonly failure: {
-    readonly kind: "NotApplicable" | "Invalid";
-    readonly reason:
-      | { readonly kind: "DecommitTxInvalid"; readonly localUTxO: SnapshotUTxO; readonly validationError: ValidationError }
-      | { readonly kind: "DecommitAlreadyInFlight"; readonly otherDecommitTxId: TxId }
-      | { readonly kind: "DepositInFlight"; readonly depositTxId: TxId; readonly commitUTxO: SnapshotUTxO };
-  };
-}
-
-export type DecommitAdmissionResult = DecommitAdmissionOk | DecommitAdmissionRefused;
+export type DecommitAdmissionResult =
+  | { readonly ok: true; readonly tx: Tx; readonly after: SnapshotUTxO }
+  | { readonly ok: false; readonly failure: AdmissionFailure };
 
 /**
- * `Rules/Decommit.hs` admission workflow against `localUTxO` with the real
- * ledger: CheckPending -> ApplyLedger -> CheckOutputs -> CheckCapacity.
- * `settledConfirmed` = `settledUTxO state.version (getSnapshot state.confirmedSnapshot)`.
+ * `Rules/Decommit.hs` admission against `localUTxO` through the injected
+ * ledger (openSnapshot's single implementation), returning the validated
+ * transaction and the UTxO after its outputs for snapshot-candidate feeding.
  */
 export function* validateDecommit(
   limits: { readonly count: number },
@@ -317,66 +299,9 @@ export function* validateDecommit(
   chs: CoordinatedHeadState,
   tx: Tx,
 ): ProgramGen<DecommitAdmissionResult> {
-  const settledConfirmed = settledUTxO(chs.version, getSnapshot(chs.confirmedSnapshot));
-  const txInvalid = (error: ValidationError) => ({
-    kind: "DecommitTxInvalid" as const,
-    localUTxO: chs.localUTxO,
-    validationError: error,
-  });
-
-  // CheckPending ------------------------------------------------------------
-  if (chs.decommitTx !== null) {
-    yield* progTrace("no decommit is in flight", false);
-    return {
-      ok: false,
-      failure: {
-        kind: "NotApplicable",
-        reason: { kind: "DecommitAlreadyInFlight", otherDecommitTxId: txIdOf(chs.decommitTx) },
-      },
-    };
-  }
-  if (settlingDecommit(chs.version, chs.confirmedSnapshot)) {
-    yield* progTrace("no decommit is in flight", false);
-    return {
-      ok: false,
-      failure: {
-        kind: "NotApplicable",
-        reason: txInvalid(validationError("confirmed decommit awaits settlement")),
-      },
-    };
-  }
-  yield* progTrace("no decommit is in flight", true);
-
-  // ApplyLedger -------------------------------------------------------------
-  const applied = yield* progApplyTransaction(slot, chs.localUTxO, tx);
-  if (!applied.ok) {
-    return {
-      ok: false,
-      failure: { kind: "NotApplicable", reason: txInvalid(applied.error) },
-    };
-  }
-  const after = applied.utxo;
-
-  // CheckOutputs ------------------------------------------------------------
-  const produces = producedUTxO(tx).length > 0;
-  yield* progTrace("decommit produces outputs", produces);
-  if (!produces) {
-    return {
-      ok: false,
-      failure: { kind: "Invalid", reason: txInvalid(validationError("decommit transaction has no outputs")) },
-    };
-  }
-
-  // CheckCapacity -----------------------------------------------------------
-  const capacityError = checkDecommitCapacity(limits, after, settledConfirmed, tx);
-  yield* progTrace("decommit fits local and confirmed capacity", capacityError === null);
-  if (capacityError !== null) {
-    return {
-      ok: false,
-      failure: { kind: "Invalid", reason: txInvalid(capacityError) },
-    };
-  }
-  return { ok: true, tx, after };
+  const admitted = yield* validateAdmission(limits, slot, chs, tx);
+  if (!admitted.ok) return { ok: false, failure: admitted.failure };
+  return { ok: true, tx: admitted.tx, after: applyTxTo(tx, chs.localUTxO) };
 }
 
 // ---------------------------------------------------------------------------
@@ -479,10 +404,9 @@ export function evaluateTxProgram<A>(
   };
 }
 
-// Re-exports of the ported decommit/tx workflows (Rules/Decommit.hs,
-// Rules/Client/Decommit.hs, Rules/Network/{ReqTx,ReqDec}.hs live in openSnapshot).
+// Re-exports of the ported decommit/tx workflows (Rules/Client/Decommit.hs and
+// Rules/Network/{ReqTx,ReqDec}.hs live in openSnapshot).
 export {
-  validateAdmission as validateDecommitAdmission,
   clientDecommitWorkflow,
   reqDecWorkflow,
   reqTxWorkflow,
