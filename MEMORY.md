@@ -59,6 +59,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-01 · default · 24-headlogic-close-contest-rollback · gate e2e8b58a21dda884 · passed
 - 2027-01-01 · default · 25-headlogic-deposits-fanout · gate 2b542445d0392cf3 · passed
 - 2027-01-01 · default · 26-headlogic-trace · gate 2895ad7eb31b372a · passed
+- 2027-01-01 · default · 27-event-store-sqlite · gate 15cc89ddfb434d77 · passed
 
 ## Dead ends
 
