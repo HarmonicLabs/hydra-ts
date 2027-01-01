@@ -57,6 +57,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-01 · default · 22-headlogic-open-snapshot · gate 326f4238dd1da0c3 · passed
 - 2027-01-01 · default · 23-headlogic-tx-decommit · gate 9c178bc58d24ac28 · passed
 - 2027-01-01 · default · 24-headlogic-close-contest-rollback · gate e2e8b58a21dda884 · passed
+- 2027-01-01 · default · 25-headlogic-deposits-fanout · gate 2b542445d0392cf3 · passed
 
 ## Dead ends
 
