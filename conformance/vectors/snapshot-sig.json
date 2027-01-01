@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "accumulatorCommitmentG1CompressedHex": "97f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb",
+      "accumulatorHashHex": "34758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc31",
+      "appliedAccumulatorCommitmentG1CompressedHex": "97f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb",
+      "appliedAccumulatorHashHex": "34758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc31",
+      "commitOutputsHashHex": "5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456",
+      "decommitOutputsHashHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "depositTxIdHex": null,
+      "derivation": "empty UTxO accumulator generator commitment; decommitOutputsHash = hashUTxO []; commitOutputsHash = sha2_256(hashUTxO [] <> no depositTxId)",
+      "expectedParty": {
+        "vkey": "d5bf4a3fcce717b0388bcc2749ebc148ad9969b23f45ee1b605fd58778576ac4"
+      },
+      "headIdHex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+      "name": "empty-pending-snapshot",
+      "number": 1,
+      "signablePreimageBytes": 168,
+      "signablePreimageHex": "581c0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c0001582034758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc31582034758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc315820e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b85558205df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456",
+      "signatureHex": "e7f88d6d778bbf32136e5c27cdef870e6a7947b1d58d009d0528a7f2938d9bffc83d169f40ec2d80ffc5b861621efb67b34dbcdc7caba38e1b7aa01d6163f006",
+      "signer": "alice",
+      "synthetic": false,
+      "utxoElementsHex": [],
+      "utxoToCommitElementsHex": [],
+      "utxoToDecommitElementsHex": [],
+      "version": 0
+    },
+    {
+      "accumulatorCommitmentG1CompressedHex": "97f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb",
+      "accumulatorHashHex": "34758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc31",
+      "appliedAccumulatorCommitmentG1CompressedHex": "97f1d3a73197d7942695638c4fa9ac0fc3688c4f9774b905a14e3a3f171bac586c55e83ff97a1aeffb3af00adb22c6bb",
+      "appliedAccumulatorHashHex": "34758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc31",
+      "commitOutputsHashHex": "50fb4aa3773c306072cd395cf678f6747d4ab8affb555db66f2d1ef884026675",
+      "decommitOutputsHashHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "depositTxIdHex": "efe76730f63ed2a076d223df2cf0b447e84a65f234be045ab35b5caf893bbb57",
+      "derivation": "commitOutputsHash = sha2_256(hashUTxO [] <> txIdBytes(depositTxId)); decommitOutputsHash = hashUTxO []",
+      "expectedParty": {
+        "vkey": "ecc1b58727f3f12b3194881a9ecb9de0b28ce7b207230d8e930fe1bce75e256c"
+      },
+      "headIdHex": "101112131415161718191a1b1c1d1e1f202122232425262728292a2b",
+      "name": "pending-deposit-snapshot",
+      "number": 3,
+      "signablePreimageBytes": 168,
+      "signablePreimageHex": "581c101112131415161718191a1b1c1d1e1f202122232425262728292a2b0203582034758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc31582034758143d508cf8e757b5298b216d453759175423c5987685c8c043713bebc315820e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855582050fb4aa3773c306072cd395cf678f6747d4ab8affb555db66f2d1ef884026675",
+      "signatureHex": "5b2b4c3561c2176ce20c224b6880bd0facadd8f91658232865c8a69407c49dde63d8d35088feb452a2ae5875f75d8e421e08a7a3781120d9f0d098d0f2a12102",
+      "signer": "bob",
+      "synthetic": false,
+      "utxoElementsHex": [],
+      "utxoToCommitElementsHex": [],
+      "utxoToDecommitElementsHex": [],
+      "version": 2
+    },
+    {
+      "accumulatorCommitmentG1CompressedHex": null,
+      "accumulatorHashHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "appliedAccumulatorCommitmentG1CompressedHex": null,
+      "appliedAccumulatorHashHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "commitOutputsHashHex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "decommitOutputsHashHex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "depositTxIdHex": null,
+      "derivation": "synthetic 32-byte hash fields to lock the concatenation of all seven getSignableRepresentation components; signature still deterministic Ed25519",
+      "expectedParty": {
+        "vkey": "fcb9b86ded38b02ecdc4f8afcb776f91e5dbc7fc9d41b764235cf838272147ee"
+      },
+      "headIdHex": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b",
+      "name": "synthetic-hash-fields",
+      "number": 9,
+      "signablePreimageBytes": 168,
+      "signablePreimageHex": "581c808182838485868788898a8b8c8d8e8f909192939495969798999a9b01095820aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa5820bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb5820cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5820dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "signatureHex": "b97c17490ac8e781cfe5ac26f085d499007e62b3374bab4bc5b82db9d8249257687ca21b22f34b6578c2ad8b607032cc63ede8aa1f702cefb477979617a82900",
+      "signer": "zcarol",
+      "synthetic": true,
+      "utxoElementsHex": null,
+      "utxoToCommitElementsHex": null,
+      "utxoToDecommitElementsHex": null,
+      "version": 1
+    }
+  ],
+  "class": "snapshot-signing",
+  "field_order": [
+    "headIdBytes (encodeBytes)",
+    "version (encodeNumber)",
+    "number (encodeNumber)",
+    "accumulatorHash (encodeBytes)",
+    "appliedAccumulatorHash (encodeBytes)",
+    "decommitOutputsHash (encodeBytes)",
+    "commitOutputsHash (encodeBytes)"
+  ],
+  "method": "derived: Hydra.Tx.Snapshot.getSignableRepresentation at pinned commit using Hydra.Tx.Snapshot.Encoding (encodeBytes = serialiseData ByteString; encodeNumber = serialiseData Integer) and deterministic Ed25519 from keys.json; preimage bytes built by the standalone reference encoder in conformance/vectors/reference.ts (cross-checked by vectors.test.ts against @harmoniclabs/plutus-data); no Haskell dumper on this host",
+  "schema": "hydra-ts/vectors/1",
+  "source": [
+    "hydra-tx/src/Hydra/Tx/Snapshot.hs (getSignableRepresentation, decommitOutputsHash, commitOutputsHash)",
+    "hydra-tx/src/Hydra/Tx/Snapshot/Encoding.hs",
+    "hydra-plutus/src/Hydra/Contract/Util.hs (hashTxOuts)"
+  ],
+  "upstream_commit": "343292628ec5f2b0c4306e108378cc46b906b525"
+}
