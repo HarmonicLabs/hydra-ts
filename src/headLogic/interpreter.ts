@@ -16,7 +16,7 @@
  * default transaction application is injected (slice 12 `applyTx` adapter).
  */
 import { signSnapshot } from "../crypto/snapshotSignature";
-import { loadCRS, type CRS } from "../accumulator/crs";
+import type { CRS } from "../accumulator/crs";
 import { bytesToHex, type Party } from "../crypto/hydraKeys";
 import type { MultiSignature, Signature, SnapshotNumber, SnapshotVersion, Tx, TxId } from "../wire/headTypes";
 import type { Snapshot, SnapshotUTxO } from "../wire/snapshot";
@@ -119,15 +119,15 @@ export function defaultSnapshotVerifier(
   return verifyMultiSignatureBytes(vkeys, signatures, bytes);
 }
 
-/** Interpreter config with a real signing key; ledger application is injected. */
+/** Interpreter config with a real signing key and CRS; ledger application is injected. */
 export function mkInterpreterConfig(options: {
   readonly signingKey: Parameters<typeof signSnapshot>[0];
   readonly party: Party;
   readonly transactionApplication: InterpreterConfig["transactionApplication"];
-  readonly crs?: CRS;
+  readonly crs: CRS;
   readonly snapshotVerifier?: InterpreterConfig["snapshotVerifier"];
 }): InterpreterConfig {
-  const crs = options.crs ?? loadCRS();
+  const crs = options.crs;
   return {
     transactionApplication: options.transactionApplication,
     snapshotSigner: {

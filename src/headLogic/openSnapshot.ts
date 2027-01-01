@@ -399,14 +399,6 @@ export function confirmsTransaction(snapshot: Snapshot, txId: TxId): boolean {
   return snapshot.confirmed.some((tx) => txIdHex(tx) === idHex);
 }
 
-/** `Candidate.cachedSnapshot` derived from a `SeenSnapshot` (null unless collecting). */
-export function candidateOfSeen(
-  headId: HeadId,
-  seen: SeenSnapshot,
-): { readonly cachedSnapshot: CachedSnapshot; readonly parties: readonly Party[] } | null {
-  return null;
-}
-
 export function candidateFromSeen(headId: HeadId, seen: SeenSnapshot, parties: readonly Party[]): Candidate | null {
   if (seen.kind !== "SeenSnapshot") return null;
   if (!seen.cachedSnapshot.snapshot.headId.equals(headId)) return null;
@@ -611,10 +603,6 @@ export function existingDeposit(
   return { depositTxId: currentDeposit, deposit };
 }
 
-function depositKeyToTxId(key: string): TxId {
-  return hexToBytes(key, "depositTxId");
-}
-
 export function nextActiveDepositId(
   absorbableHere: (deposited: SnapshotUTxO) => boolean,
   deposits: PendingDeposits,
@@ -708,10 +696,6 @@ function utcEpochPicos(time: UtcTime): bigint {
   return BigInt(days) * 86_400_000_000_000_000n + time.picos;
 }
 
-function isLeapYearNumber(y: number): boolean {
-  return y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
-}
-
 function daysFromCivilNumber(y0: number, m: number, d: number): number {
   const y = m <= 2 ? y0 - 1 : y0;
   const era = Math.floor(y / 400);
@@ -720,26 +704,6 @@ function daysFromCivilNumber(y0: number, m: number, d: number): number {
   const doy = Math.floor((153 * mp + 2) / 5) + d - 1;
   const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
   return era * 146097 + doe - 719468;
-}
-
-function civilFromDaysNumber(z0: number): [number, number, number] {
-  const z = z0 + 719468;
-  const era = Math.floor(z / 146097);
-  const doe = z - era * 146097;
-  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
-  const y = yoe + era * 400;
-  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-  const mp = Math.floor((5 * doy + 2) / 153);
-  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
-  const m = mp < 10 ? mp + 3 : mp - 9;
-  return [m <= 2 ? y + 1 : y, m, d];
-}
-
-function dayOfYearOfNumber(year: number, month: number, dom: number): number {
-  const dim = [31, isLeapYearNumber(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  let out = dom;
-  for (let i = 1; i < month; i += 1) out += dim[i - 1] ?? 0;
-  return out;
 }
 
 function currentRequestContext(
@@ -2711,7 +2675,3 @@ export type TransactionApplication = (
   utxo: SnapshotUTxO,
   tx: Tx,
 ) => ApplyOutcome;
-
-export function partyVkeyList(parties: readonly Party[]): string[] {
-  return parties.map((p) => p.vkey);
-}
