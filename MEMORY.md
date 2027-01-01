@@ -47,6 +47,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-01 · default · 16-tx-commit-draft · gate c296a77eb5d1491b · passed
 - 2027-01-01 · hydra-ts · 17-tx-increment-decrement · decrement fixture signs snapshot fields with corrected on-chain decommitOutputsHash (ledger serialiseData definite maps) instead of slice 06 hashUTxO; slice 06 fix deferred (outside slice17 Files). Fixture parties use seed zcarol-17 (OnChainId d63e...) so HydraHeadV2 sorts first under both byte-string comparators.
 - 2027-01-01 · default · 17-tx-increment-decrement · gate 0fb165bd7a36808b · passed
+- 2027-01-01 · default · 17-tx-increment-decrement · gate b2f4c7e5a2fe5c9f · passed
 
 ## Dead ends
 
