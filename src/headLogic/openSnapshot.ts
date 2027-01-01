@@ -77,6 +77,9 @@ import {
   type CoordinatedHeadState,
   type OpenState,
   type HeadState,
+  type ClosedState,
+  type PartialFanoutState,
+  sameOutputs,
 } from "./state";
 import {
   utxoUnion,
@@ -101,6 +104,8 @@ import {
   type PostChainTx,
   type SideLoadRequirementFailure,
   type OnChainId,
+  type OnChainFanoutDatum,
+  type HeadSeed,
 } from "./types";
 
 // Re-exported types used by interpreter.ts and tests.
@@ -2675,3 +2680,195 @@ export type TransactionApplication = (
   utxo: SnapshotUTxO,
   tx: Tx,
 ) => ApplyOutcome;
+
+// ---------------------------------------------------------------------------
+// Client fanout plans (Hydra.HeadLogic.Fanout.Plan / Selection)
+// ---------------------------------------------------------------------------
+
+export interface FanoutPlan {
+  readonly change: StateChanged;
+  readonly postChainTx: PostChainTx;
+}
+
+type FanoutStep =
+  | { readonly kind: "FullFanoutStep" }
+  | { readonly kind: "FinalStep"; readonly stepDistribute: SnapshotUTxO }
+  | { readonly kind: "PartialStep"; readonly stepDistribute: SnapshotUTxO; readonly stepProof: SnapshotUTxO };
+
+function fanoutEffectiveCommitDecommit(
+  onChainVersion: SnapshotVersion,
+  confirmed: ConfirmedSnapshot,
+): { readonly commit: SnapshotUTxO | null; readonly decommit: SnapshotUTxO | null } {
+  const snap = getSnapshot(confirmed);
+  if (snap.version === onChainVersion) {
+    return { commit: null, decommit: snap.utxoToDecommit };
+  }
+  return { commit: snap.utxoToCommit, decommit: null };
+}
+
+/** `fanoutUTxOFromSnapshot confirmed version`: the fan-out-able snapshot UTxO. */
+export function fanoutUTxOFromSnapshot(confirmed: ConfirmedSnapshot, version: SnapshotVersion): SnapshotUTxO {
+  const snap = getSnapshot(confirmed);
+  const { commit, decommit } = fanoutEffectiveCommitDecommit(version, confirmed);
+  return combinedUTxO(snap.utxo, commit, decommit);
+}
+
+function fanoutMkFullTx(
+  confirmed: ConfirmedSnapshot,
+  version: SnapshotVersion,
+  headSeed: HeadSeed,
+  contestationDeadline: UtcTime,
+): PostChainTx {
+  const snap = getSnapshot(confirmed);
+  const { commit, decommit } = fanoutEffectiveCommitDecommit(version, confirmed);
+  return {
+    kind: "FanoutTx",
+    utxo: snap.utxo,
+    utxoToCommit: commit,
+    utxoToDecommit: decommit,
+    headSeed,
+    contestationDeadline,
+  };
+}
+
+function fanoutNextStep(
+  confirmed: ConfirmedSnapshot,
+  version: SnapshotVersion,
+  target: SnapshotUTxO,
+  remaining: SnapshotUTxO,
+  datum: OnChainFanoutDatum,
+): FanoutStep {
+  if (sameOutputs(target, remaining)) {
+    return datum === "DatumFanoutProgress"
+      ? { kind: "FinalStep", stepDistribute: remaining }
+      : { kind: "FullFanoutStep" };
+  }
+  const proofSet = datum === "DatumClosed" ? fanoutUTxOFromSnapshot(confirmed, version) : remaining;
+  return { kind: "PartialStep", stepDistribute: target, stepProof: proofSet };
+}
+
+function fanoutTxForStep(
+  step: FanoutStep,
+  confirmed: ConfirmedSnapshot,
+  version: SnapshotVersion,
+  headSeed: HeadSeed,
+  contestationDeadline: UtcTime,
+): PostChainTx {
+  switch (step.kind) {
+    case "FullFanoutStep":
+      return fanoutMkFullTx(confirmed, version, headSeed, contestationDeadline);
+    case "FinalStep":
+      return {
+        kind: "FinalPartialFanoutTx",
+        utxoToDistribute: step.stepDistribute,
+        headSeed,
+        contestationDeadline,
+      };
+    case "PartialStep":
+      return {
+        kind: "PartialFanoutTx",
+        utxoToDistribute: step.stepDistribute,
+        utxoForProof: step.stepProof,
+        headSeed,
+        contestationDeadline,
+      };
+  }
+}
+
+function fanoutPlanFromStep(
+  headId: HeadId,
+  confirmed: ConfirmedSnapshot,
+  version: SnapshotVersion,
+  headSeed: HeadSeed,
+  contestationDeadline: UtcTime,
+  remainingOutputs: SnapshotUTxO,
+  step: FanoutStep,
+): FanoutPlan {
+  const postChainTx = fanoutTxForStep(step, confirmed, version, headSeed, contestationDeadline);
+  const change: StateChanged =
+    step.kind === "FullFanoutStep"
+      ? { kind: "HeadFanoutInitiated", headId, remainingOutputs }
+      : step.kind === "FinalStep"
+        ? { kind: "HeadPartialFanoutSelected", headId, remainingOutputs, selection: step.stepDistribute }
+        : { kind: "HeadPartialFanoutSelected", headId, remainingOutputs, selection: step.stepDistribute };
+  return { change, postChainTx };
+}
+
+function contentCounts(utxo: SnapshotUTxO): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const entry of utxo) {
+    const key = bytesToHex(utxoToElement(entry.resolved));
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function fanoutIsSubMultisetOf(a: SnapshotUTxO, b: SnapshotUTxO): boolean {
+  const ca = contentCounts(a);
+  const cb = contentCounts(b);
+  for (const [key, count] of ca) {
+    if ((cb.get(key) ?? 0) < count) return false;
+  }
+  return true;
+}
+
+function fanoutSelectionVerifies(selection: SnapshotUTxO, remaining: SnapshotUTxO): boolean {
+  if (selection.length === 0) return false;
+  if (sameOutputs(selection, remaining)) return true;
+  return fanoutIsSubMultisetOf(selection, remaining);
+}
+
+/** `onClosedClientFanout`: full automatic fanout plan of a Closed head. */
+export function closedFanoutPlan(closed: ClosedState): FanoutPlan {
+  const remaining = fanoutUTxOFromSnapshot(closed.confirmedSnapshot, closed.version);
+  const step = fanoutNextStep(closed.confirmedSnapshot, closed.version, remaining, remaining, "DatumClosed");
+  return fanoutPlanFromStep(
+    closed.headId,
+    closed.confirmedSnapshot,
+    closed.version,
+    closed.headSeed,
+    closed.contestationDeadline,
+    remaining,
+    step,
+  );
+}
+
+/** `closedSelectionPlan`: validated partial selection against a Closed datum. */
+export function closedSelectionPlan(closed: ClosedState, selection: SnapshotUTxO): FanoutPlan | null {
+  const remaining = fanoutUTxOFromSnapshot(closed.confirmedSnapshot, closed.version);
+  if (selection.length !== 0 && !fanoutSelectionVerifies(selection, remaining)) return null;
+  if (selection.length === 0) return null;
+  const step = fanoutNextStep(closed.confirmedSnapshot, closed.version, selection, remaining, "DatumClosed");
+  return fanoutPlanFromStep(
+    closed.headId,
+    closed.confirmedSnapshot,
+    closed.version,
+    closed.headSeed,
+    closed.contestationDeadline,
+    remaining,
+    step,
+  );
+}
+
+/** `remainingSelectionPlan`: validated partial selection against FanoutProgress datum. */
+export function partialSelectionPlan(progress: PartialFanoutState, selection: SnapshotUTxO): FanoutPlan | null {
+  const remaining = progress.remainingOutputs;
+  if (selection.length !== 0 && !fanoutSelectionVerifies(selection, remaining)) return null;
+  if (selection.length === 0) return null;
+  const step = fanoutNextStep(
+    progress.confirmedSnapshot,
+    progress.version,
+    selection,
+    remaining,
+    progress.fanoutDatum,
+  );
+  return fanoutPlanFromStep(
+    progress.headId,
+    progress.confirmedSnapshot,
+    progress.version,
+    progress.headSeed,
+    progress.contestationDeadline,
+    remaining,
+    step,
+  );
+}

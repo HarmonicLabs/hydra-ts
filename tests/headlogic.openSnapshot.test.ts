@@ -1491,3 +1491,111 @@ describe("pure interpreter", () => {
     expect(JSON.stringify(json)).toContain("BooleanTraced");
   });
 });
+
+describe("client Close / SafeClose / Recover / SideLoad (review fixes)", () => {
+  test("SafeClose on Ada-only confirmed snapshot emits CloseTx", () => {
+    const outcome = interpretInput({
+      env: makeEnv(0),
+      nodeState: nodeState(openHead()),
+      input: client({ kind: "SafeClose" }),
+      config: configFor(),
+    });
+    expect(outcome.kind).toBe("Continue");
+    if (outcome.kind !== "Continue") throw new Error("expected Continue");
+    expect(outcome.effects).toHaveLength(1);
+    expect(outcome.effects[0]!.kind).toBe("OnChainEffect");
+    if (outcome.effects[0]!.kind === "OnChainEffect") {
+      expect(outcome.effects[0]!.postChainTx.kind).toBe("CloseTx");
+    }
+  });
+
+  test("SafeClose with native assets emits CommandFailed (not CloseTx)", () => {
+    const assetOut = new ConwayTxOut({
+      address: ADDR,
+      value: Value.add(lovelace(2_000_000n), Value.singleAsset(new Uint8Array(28).fill(0xaa), new Uint8Array([0x41]), 1n)),
+    });
+    const assetEntry = entry(refOf(0x09), assetOut);
+    const snap = snapshot({
+      headId: HEAD_ID,
+      version: 0n,
+      number: 1n,
+      confirmed: [],
+      utxo: [assetEntry],
+      utxoToCommit: null,
+      depositTxId: null,
+      utxoToDecommit: null,
+    });
+    const outcome = interpretInput({
+      env: makeEnv(0),
+      nodeState: nodeState(
+        openHead({
+          confirmedSnapshot: {
+            kind: "ConfirmedSnapshot",
+            snapshot: snap,
+            signatures: multiSig(snap),
+          },
+        }),
+      ),
+      input: client({ kind: "SafeClose" }),
+      config: configFor(),
+    });
+    expect(outcome.kind).toBe("Continue");
+    if (outcome.kind !== "Continue") throw new Error("expected Continue");
+    expect(outcome.effects).toHaveLength(1);
+    expect(outcome.effects[0]!.kind).toBe("ClientEffect");
+    if (outcome.effects[0]!.kind === "ClientEffect") {
+      expect(outcome.effects[0]!.clientMessage.kind).toBe("CommandFailed");
+    }
+  });
+
+  test("Recover without matching deposit rejects RequireFailed NoMatchingDeposit", () => {
+    const outcome = interpretInput({
+      env: makeEnv(0),
+      nodeState: nodeState(openHead()),
+      input: client({ kind: "Recover", recoverTxId: new Uint8Array(32).fill(0x55) }),
+      config: configFor(),
+    });
+    expect(outcome.kind).toBe("Error");
+    if (outcome.kind === "Error") {
+      expect(outcome.error.kind).toBe("RequireFailed");
+      if (outcome.error.kind === "RequireFailed") {
+        expect(outcome.error.requirementFailure.kind).toBe("NoMatchingDeposit");
+      }
+    }
+  });
+
+  test("SideLoadSnapshot for a foreign headId rejects NotOurHead", () => {
+    const foreign = HeadId.fromHex("33".repeat(32));
+    const requestedSnap = snapshot({
+      headId: foreign,
+      version: 0n,
+      number: 1n,
+      confirmed: [],
+      utxo: [],
+      utxoToCommit: null,
+      depositTxId: null,
+      utxoToDecommit: null,
+    });
+    const outcome = interpretInput({
+      env: makeEnv(0),
+      nodeState: nodeState(openHead()),
+      input: client({
+        kind: "SideLoadSnapshot",
+        snapshot: {
+          kind: "ConfirmedSnapshot",
+          snapshot: requestedSnap,
+          signatures: { signatures: [new Uint8Array(64)] },
+        },
+      }),
+      config: configFor(),
+    });
+    expect(outcome.kind).toBe("Error");
+    if (outcome.kind === "Error") {
+      expect(outcome.error.kind).toBe("NotOurHead");
+      if (outcome.error.kind === "NotOurHead") {
+        expect(outcome.error.otherHeadId.equals(foreign)).toBe(true);
+      }
+    }
+  });
+});
+

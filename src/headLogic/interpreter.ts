@@ -15,6 +15,7 @@
  * signing and verification primitives come from the pure crypto modules; the
  * default transaction application is injected (slice 12 `applyTx` adapter).
  */
+import { Value } from "@harmoniclabs/cardano-ledger-ts";
 import { signSnapshot } from "../crypto/snapshotSignature";
 import type { CRS } from "../accumulator/crs";
 import { bytesToHex, type Party } from "../crypto/hydraKeys";
@@ -29,6 +30,9 @@ import {
   confirmedSnapshotToJson,
   headParametersToJson,
   headSeedToJson,
+  getClosedState,
+  finalizedDepositTxId,
+  getSnapshot,
   onChainIdToJson,
   partyToJson,
   snapshotToJson,
@@ -59,6 +63,7 @@ import {
   type StateChanged,
   type UtcTime,
   type WaitReason,
+  txIdKey,
 } from "./types";
 import {
   type ProgramGen,
@@ -86,6 +91,14 @@ import {
   isLeader,
   matchesSnapshotDecommitTx,
   producedUTxO,
+  verifySignedSnapshot,
+  showMultiSignature,
+  checkSnapshotCapacity,
+  closedFanoutPlan,
+  closedSelectionPlan,
+  partialSelectionPlan,
+  utxoSetEqual,
+  progTrace,
 } from "./openSnapshot";
 
 
@@ -293,20 +306,23 @@ function connectivityStateChanges(connectivity: Connectivity, env: RuleEnvironme
 }
 
 function isAdaOnlyUtxo(utxo: SnapshotUTxO): boolean {
-  return utxo.every((entry) => {
-    const value = (entry.resolved as unknown as { value?: unknown }).value;
-    if (value === undefined || value === null) return true;
-    const record = value as { assets?: unknown; multiAsset?: unknown; value?: unknown };
-    for (const field of [record.assets, record.multiAsset, (record.value as { assets?: unknown } | undefined)?.assets]) {
-      if (field === undefined || field === null) continue;
-      if (Array.isArray(field)) {
-        if (field.length > 0) return false;
-      } else if (typeof field === "object") {
-        if (Object.keys(field as object).length > 0) return false;
-      }
-    }
-    return true;
-  });
+  let total = Value.lovelaces(0n);
+  for (const entry of utxo) {
+    total = Value.add(total, (entry.resolved as unknown as { value: Value }).value);
+  }
+  return Value.isAdaOnly(total);
+}
+
+function sameBytesOrNull(a: Uint8Array | null, b: Uint8Array | null): boolean {
+  if (a === null || b === null) return a === b;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function sameUtxoSetOrNull(a: SnapshotUTxO | null, b: SnapshotUTxO | null): boolean {
+  if (a === null || b === null) return a === b;
+  return utxoSetEqual(a, b);
 }
 
 function* clientInputProgram(
@@ -390,6 +406,202 @@ function* clientInputProgram(
       }
       break;
     }
+    case "Recover": {
+      const found = pendingDeposits.get(txIdKey(clientInput.recoverTxId));
+      yield* progTrace("deposit is registered", found !== undefined);
+      if (found === undefined) {
+        yield {
+          kind: "Reject",
+          error: {
+            kind: "RequireFailed",
+            requirementFailure: { kind: "NoMatchingDeposit" },
+          },
+        };
+        return;
+      }
+      const finalized = headState.kind === "Open"
+        ? finalizedDepositTxId(headState.state.coordinatedHeadState.finalizedCommit)
+        : null;
+      const unclaimed = !(finalized !== null && sameBytesOrNull(finalized, clientInput.recoverTxId));
+      yield* progTrace("deposit is not claimed by a finalized increment", unclaimed);
+      if (!unclaimed) {
+        yield {
+          kind: "Reject",
+          error: {
+            kind: "RequireFailed",
+            requirementFailure: {
+              kind: "RecoverBlockedByFinalizedCommit",
+              depositTxId: clientInput.recoverTxId,
+            },
+          },
+        };
+        return;
+      }
+      yield {
+        kind: "Emit",
+        effect: {
+          kind: "OnChainEffect",
+          postChainTx: {
+            kind: "RecoverTx",
+            headId: found.headId,
+            recoverTxId: clientInput.recoverTxId,
+            deadline: chainPointTime.currentSlot,
+            recoverUTxO: found.deposited,
+          },
+        },
+      };
+      return;
+    }
+    case "Fanout": {
+      if (headState.kind !== "Closed") break;
+      const plan = closedFanoutPlan(headState.state);
+      yield { kind: "Change", event: plan.change };
+      yield { kind: "Emit", effect: { kind: "OnChainEffect", postChainTx: plan.postChainTx } };
+      return;
+    }
+    case "PartialFanout": {
+      let plan = null;
+      if (headState.kind === "Closed") {
+        plan = closedSelectionPlan(headState.state, clientInput.utxoToFanout);
+      } else if (headState.kind === "FanoutProgress") {
+        plan = partialSelectionPlan(headState.state, clientInput.utxoToFanout);
+      }
+      if (plan === null) break;
+      yield { kind: "Change", event: plan.change };
+      yield { kind: "Emit", effect: { kind: "OnChainEffect", postChainTx: plan.postChainTx } };
+      return;
+    }
+    case "SideLoadSnapshot": {
+      if (headState.kind !== "Open") break;
+      const open = headState.state;
+      const requested = clientInput.snapshot;
+      const requestedSnap = getSnapshot(requested);
+      const currentSnap = getSnapshot(open.coordinatedHeadState.confirmedSnapshot);
+      if (!requestedSnap.headId.equals(open.headId)) {
+        yield {
+          kind: "Reject",
+          error: { kind: "NotOurHead", ourHeadId: open.headId, otherHeadId: requestedSnap.headId },
+        };
+        return;
+      }
+      const capacity = checkSnapshotCapacity(
+        env.snapshotLimits,
+        requestedSnap.utxo,
+        requestedSnap.utxoToCommit,
+        requestedSnap.utxoToDecommit,
+      );
+      if (!capacity.ok) {
+        yield {
+          kind: "Emit",
+          effect: {
+            kind: "ClientEffect",
+            clientMessage: {
+              kind: "SideLoadSnapshotRejected",
+              clientInput,
+              requirementFailure: {
+                kind: "SideLoadSnapshotTooLarge",
+                utxoCount: capacity.error.utxoCount,
+                maxAllowed: capacity.error.maxAllowed,
+              },
+            },
+          },
+        };
+        return;
+      }
+      let failure: SideLoadRequirementFailure | null = null;
+      if (requested.kind === "InitialSnapshot") {
+        const equal =
+          currentSnap.headId.equals(requestedSnap.headId) &&
+          currentSnap.version === requestedSnap.version &&
+          currentSnap.number === requestedSnap.number &&
+          sameUtxoSetOrNull(currentSnap.utxoToCommit, requestedSnap.utxoToCommit) &&
+          sameBytesOrNull(currentSnap.depositTxId, requestedSnap.depositTxId) &&
+          sameUtxoSetOrNull(currentSnap.utxoToDecommit, requestedSnap.utxoToDecommit) &&
+          utxoSetEqual(currentSnap.utxo, requestedSnap.utxo);
+        if (!equal) failure = { kind: "SideLoadInitialSnapshotMismatch" };
+      } else {
+        if (requestedSnap.number < currentSnap.number) {
+          failure = {
+            kind: "SideLoadSnNumberInvalid",
+            requestedSn: requestedSnap.number,
+            lastSeenSn: currentSnap.number,
+          };
+        } else if (requestedSnap.version !== currentSnap.version) {
+          failure = {
+            kind: "SideLoadSvNumberInvalid",
+            requestedSv: requestedSnap.version,
+            lastSeenSv: currentSnap.version,
+          };
+        } else if (!sameUtxoSetOrNull(requestedSnap.utxoToCommit, currentSnap.utxoToCommit)) {
+          failure = {
+            kind: "SideLoadUTxOToCommitInvalid",
+            requestedSc: requestedSnap.utxoToCommit,
+            lastSeenSc: currentSnap.utxoToCommit,
+          };
+        } else if (!sameBytesOrNull(requestedSnap.depositTxId, currentSnap.depositTxId)) {
+          failure = {
+            kind: "SideLoadDepositTxIdInvalid",
+            requestedDeposit: requestedSnap.depositTxId,
+            lastSeenDeposit: currentSnap.depositTxId,
+          };
+        } else if (!sameUtxoSetOrNull(requestedSnap.utxoToDecommit, currentSnap.utxoToDecommit)) {
+          failure = {
+            kind: "SideLoadUTxOToDecommitInvalid",
+            requestedSd: requestedSnap.utxoToDecommit,
+            lastSeenSd: currentSnap.utxoToDecommit,
+          };
+        }
+      }
+      if (failure !== null) {
+        yield {
+          kind: "Emit",
+          effect: {
+            kind: "ClientEffect",
+            clientMessage: { kind: "SideLoadSnapshotRejected", clientInput, requirementFailure: failure },
+          },
+        };
+        return;
+      }
+      if (requested.kind === "InitialSnapshot") {
+        yield {
+          kind: "Change",
+          event: { kind: "LocalStateCleared", headId: open.headId, snapshotNumber: requestedSnap.number },
+        };
+        return;
+      }
+      const verified = verifySignedSnapshot(open.parameters.parties, requestedSnap, requested.signatures, config.crs);
+      if (!verified.ok) {
+        const vkeys =
+          verified.error.kind === "InvalidSignatures"
+            ? [...verified.error.vkeys]
+            : [...open.parameters.parties];
+        yield {
+          kind: "Emit",
+          effect: {
+            kind: "ClientEffect",
+            clientMessage: {
+              kind: "SideLoadSnapshotRejected",
+              clientInput,
+              requirementFailure: {
+                kind: "SideLoadInvalidMultisignature",
+                multisig: showMultiSignature(requested.signatures),
+                vkeys,
+              },
+            },
+          },
+        };
+        return;
+      }
+      yield {
+        kind: "Change",
+        event: { kind: "SnapshotConfirmed", headId: open.headId, snapshot: requestedSnap, signatures: requested.signatures },
+      };
+      yield {
+        kind: "Change",
+        event: { kind: "LocalStateCleared", headId: open.headId, snapshotNumber: requestedSnap.number },
+      };
+      return;
+    }
     default:
       break;
   }
@@ -401,8 +613,6 @@ function* clientInputProgram(
       clientMessage: { kind: "CommandFailed", clientInput, state: headState },
     },
   };
-  void config;
-  void pendingDeposits;
 }
 
 function getSnapshotUtxo(confirmed: { readonly kind: string; readonly snapshot?: Snapshot; readonly headId?: unknown }): SnapshotUTxO {
