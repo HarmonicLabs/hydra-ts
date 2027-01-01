@@ -52,6 +52,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-01 · hydra-ts · 18-tx-close-contest · buildooor `TxBuilder` maps validity slots to script POSIX via `GenesisInfos` (defaults mainnet when omitted); pass explicit GenesisInfos and set close datum deadline = slotPosix(ttl)+cperiodMs, validity width <= cperiodMs (checkClose hasBoundedValidity) and contest ttl POSIX <= closed deadline (checkContest). Close `headAdaOverhead = head lovelace - lovelace(utxoInHead)` may be negative (Haskell healthy tests negate it) and must equal the input Open datum overhead; the ClosedDatum output needs >= 2,607,550 lovelace at utxoCostPerByte 4310 (445 B datum) so the CloseInitial fixture head carries 3 ADA.
 - 2027-01-01 · default · 18-tx-close-contest · gate a3870b6c145f5ec3 · passed
 - 2027-01-01 · default · 19-tx-fanout-recover · gate d840ce7a5969557f · passed
+- 2027-01-01 · default · 20-tx-observe · gate eb6e5d3618546aa4 · passed
 
 ## Dead ends
 
