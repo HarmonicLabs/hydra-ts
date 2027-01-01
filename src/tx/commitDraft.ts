@@ -65,11 +65,12 @@ import {
 import {
   CommittedOutput,
   DepositDatumFields,
-  UnsupportedCommitOutputError,
   depositDatum,
   depositDatumCbor,
   parseCommittedUTxO,
+  type HeadIdLike,
 } from "./commitDatum";
+export { UnsupportedCommitOutputError } from "./commitDatum";
 import { toTxBuilderProtocolParams } from "./params";
 import { hydraScripts } from "./scriptCatalogue";
 import { unitsOf } from "../ledger/rules/value";
@@ -939,7 +940,7 @@ function normalizeDeadline(raw: bigint | number | Date): bigint {
 export interface DraftDepositTxArgs {
   readonly network: "mainnet" | "testnet";
   readonly protocolParams: ProtocolParameters;
-  readonly headId: Uint8Array | string | { toBuffer?: () => Uint8Array };
+  readonly headId: HeadIdLike;
   readonly blueprintTx: Tx;
   readonly lookupUTxO: readonly UTxO[];
   readonly upperSlot: bigint | number;
@@ -1156,7 +1157,7 @@ export interface CommitDraftTx {
 export interface BuildCommitDraftArgs {
   readonly network: "mainnet" | "testnet";
   readonly protocolParams: ProtocolParameters;
-  readonly headId: Uint8Array | string | { toBuffer?: () => Uint8Array };
+  readonly headId: HeadIdLike;
   readonly deadline: bigint | number | Date;
   readonly upperSlot: bigint | number;
   /** Raw DraftCommitTxRequest JSON (or already-normalised request). */
@@ -1395,12 +1396,13 @@ export function balanceCommitFeeWithWallet(args: {
         : wallet.changeAddress;
 
   // Base min fee (with existing redeemers) on a provisional tx (no wallet fuel yet).
-  const provisionalFee = wallet?.fee ?? builder.calcMinFee(draft.tx);
   const scriptFee = executeScriptFee(
     protocolParams,
     (draft.tx.witnesses.redeemers ?? []) as unknown as { execUnits?: { mem: bigint | number; cpu: bigint | number } }[],
   );
-  let targetFee = wallet?.fee ?? (provisionalFee + scriptFee > partialFee ? provisionalFee + scriptFee : partialFee);
+  const minFeeOnDraft = builder.calcMinFee(draft.tx) + scriptFee;
+  const requestedFee = wallet?.fee !== undefined && wallet.fee > minFeeOnDraft ? wallet.fee : minFeeOnDraft;
+  const targetFee = requestedFee > partialFee ? requestedFee : partialFee;
 
   if (targetFee === 0n) {
     const signed = signCommitDraftWithSelection(
@@ -1458,7 +1460,8 @@ export function balanceCommitFeeWithWallet(args: {
         outputs: outputsWithChange,
         fee: feeGuess,
       });
-      const calc = wallet?.fee ?? builder.calcMinFee(provisional) + scriptFee;
+      const computedMin = builder.calcMinFee(provisional) + scriptFee;
+      const calc = wallet?.fee !== undefined && wallet.fee > computedMin ? wallet.fee : computedMin;
       const nextFee = calc > partialFee ? calc : partialFee;
       const nextFuelUnits = new Map(totalUnits);
       addUnitsInto(nextFuelUnits, new Map([["lovelace", nextFee]]), -1n);

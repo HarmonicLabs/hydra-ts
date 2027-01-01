@@ -168,13 +168,13 @@ export function serializeCommit(txIn: TxOutRefLike, txOut: TxOut): CommittedOutp
 }
 
 /** Normalisable UTxO entry (ledger-ts `UTxO`, map entry, or `{utxoRef,resolved}`). */
-export interface CommitUtxoEntry extends TxOutRefLike {
+export interface CommitUtxoEntry {
   readonly utxoRef: TxOutRefLike;
   readonly resolved: TxOut;
 }
 
 function keyOfEntry(entry: CommitUtxoEntry): string {
-  return txInKey(entry.utxoRef ?? (entry as unknown as TxOutRefLike));
+  return txInKey(entry.utxoRef);
 }
 
 /**
@@ -203,16 +203,23 @@ function compareHexBytes(a: { toBuffer(): Uint8Array } | string, b: { toBuffer()
   return ah < bh ? -1 : ah > bh ? 1 : 0;
 }
 
-/** Normalise a 28-byte head policy id given as bytes, hex, or a HeadId object. */
-export function normalizeHeadIdBytes(headId: Uint8Array | string | { toBuffer?: () => Uint8Array }): Uint8Array {
+export type HeadIdLike =
+  | Uint8Array
+  | string
+  | { readonly bytes?: Uint8Array; readonly toBuffer?: () => Uint8Array };
+
+/** Normalise a 28-byte head policy id given as bytes, hex, HeadId{.bytes}, or {toBuffer}. */
+export function normalizeHeadIdBytes(headId: HeadIdLike): Uint8Array {
   const bytes =
     headId instanceof Uint8Array
       ? new Uint8Array(headId)
       : typeof headId === "string"
         ? hexToBytes(headId)
-        : typeof headId.toBuffer === "function"
-          ? new Uint8Array(headId.toBuffer())
-          : new Uint8Array(0);
+        : headId.bytes instanceof Uint8Array
+          ? new Uint8Array(headId.bytes)
+          : typeof headId.toBuffer === "function"
+            ? new Uint8Array(headId.toBuffer())
+            : new Uint8Array(0);
   if (bytes.length !== HEAD_ID_BYTES) {
     throw new CommitDatumError(`headId must be exactly ${HEAD_ID_BYTES} bytes, got ${bytes.length}`);
   }
@@ -220,8 +227,8 @@ export function normalizeHeadIdBytes(headId: Uint8Array | string | { toBuffer?: 
 }
 
 export interface DepositDatumFields {
-  /** Head policy id (`CurrencySymbol`, 28 bytes). */
-  readonly headId: Uint8Array | string | { toBuffer?: () => Uint8Array };
+  /** Head policy id (`CurrencySymbol`, 28 bytes); accepts bytes, hex, HeadId, or {toBuffer}. */
+  readonly headId: HeadIdLike;
   /** Absolute recovery deadline in POSIX seconds (`POSIXTime`). */
   readonly deadline: bigint;
   /** `Commit.serializeCommit` entries in TxIn-sorted order. */
@@ -324,7 +331,9 @@ export interface DecodedDepositDatum {
 
 function decodeTxOutRefData(data: Data): { txIdHex: string; index: number } | null {
   if (!(data instanceof DataConstr) || data.constr !== 0n || data.fields.length !== 2) return null;
-  const [id, index] = data.fields;
+  const id = data.fields[0];
+  const index = data.fields[1];
+  if (id === undefined || index === undefined) return null;
   if (!(id instanceof DataB) || id.bytes.length !== 32) return null;
   if (!(index instanceof DataI) || index.int < 0n || index.int > 0xffffn) return null;
   return { txIdHex: Buffer.from(id.bytes).toString("hex"), index: Number(index.int) };
@@ -336,7 +345,9 @@ function decodeTxOutRefData(data: Data): { txIdHex: string; index: number } | nu
  */
 export function decodeCommitData(data: Data): DecodedCommit | null {
   if (!(data instanceof DataConstr) || data.constr !== 0n || data.fields.length !== 2) return null;
-  const [refData, preOut] = data.fields;
+  const refData = data.fields[0];
+  const preOut = data.fields[1];
+  if (refData === undefined || preOut === undefined) return null;
   const ref = decodeTxOutRefData(refData);
   if (ref === null || !(preOut instanceof DataB)) return null;
   const preSerializedOutput = new Uint8Array(preOut.bytes);
@@ -359,12 +370,16 @@ export function decodeCommitData(data: Data): DecodedCommit | null {
 /** Decode `Hydra.Contract.Deposit.DepositDatum` (`Constr 0 [headId, deadline, commits]`). */
 export function decodeDepositDatum(data: Data): DecodedDepositDatum | null {
   if (!(data instanceof DataConstr) || data.constr !== 0n || data.fields.length !== 3) return null;
-  const [head, deadline, commits] = data.fields;
+  const head = data.fields[0];
+  const deadline = data.fields[1];
+  const commits = data.fields[2];
+  if (head === undefined || deadline === undefined || commits === undefined) return null;
   if (!(head instanceof DataB) || head.bytes.length !== 28) return null;
   if (!(deadline instanceof DataI) || deadline.int < 0n) return null;
   if (!(commits instanceof DataList)) return null;
   const decodedCommits: DecodedCommit[] = [];
   for (const commit of commits.list) {
+    if (commit === undefined) return null;
     const decoded = decodeCommitData(commit);
     if (decoded === null) return null;
     decodedCommits.push(decoded);
