@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** M
 **Depends on:** `After #11`
 
