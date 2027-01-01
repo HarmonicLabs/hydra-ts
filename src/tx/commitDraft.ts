@@ -818,8 +818,8 @@ function addUnitsInto(target: Map<string, bigint>, from: Map<string, bigint>, si
 /**
  * `Ledger.evalBalanceTxBody` leftover for the partial deposit tx:
  * consumed (resolved inputs + mint + withdrawals) - produced (outputs + fee + donation),
- * each unit capped at 0 (Haskell `capNegative . fromLedgerValue`). Certificate deposits /
- * refunds are reflected for simple key/script registrations when present.
+ * each unit capped at 0 (Haskell `capNegative . fromLedgerValue`). Certificate
+ * deposits/refunds are not read from `body.certs` here.
  */
 export function evalBalanceLeftover(args: {
   protocolParams: ProtocolParameters;
@@ -1436,78 +1436,67 @@ export function balanceCommitFeeWithWallet(args: {
   let finalInputs: UTxO[] = provisionalInputs;
   let finalOutputs: TxOut[] = [...draft.tx.body.outputs];
 
+  let satisfied = false;
   for (let i = 0; i < walletCandidates.length; i += 1) {
     selectedFuel.push(walletCandidates[i]!);
     totalUnits = sumWalletUnits(selectedFuel);
-    const fuelUnits = new Map(totalUnits);
-    addUnitsInto(fuelUnits, new Map([["lovelace", targetFee]]), -1n);
-    const changeUnits = capNegativeUnits(fuelUnits);
     const totalLovelace = totalUnits.get("lovelace") ?? 0n;
     if (totalLovelace < targetFee) continue; // need more fuel
-    const candidateChangeValue = unitsToValue(changeUnits);
-    // Iterate fee/change size dependency (fee digits + change output amount digits).
+
+    // Fee fixpoint: fee affects the change amount and tx size, so recompute until stable.
     let feeGuess = targetFee;
-    for (let round = 0; round < 4; round += 1) {
+    let lastFee = targetFee;
+    let lastInputs: UTxO[] = [...provisionalInputs, ...selectedFuel];
+    let lastOutputs: TxOut[] = [...draft.tx.body.outputs];
+    let lastChange: TxOut | undefined;
+    let lastChangeLov = 0n;
+    let feeFixed = false;
+    for (let round = 0; round < 8; round += 1) {
+      const fuelUnits = new Map(totalUnits);
+      addUnitsInto(fuelUnits, new Map([["lovelace", feeGuess]]), -1n);
+      const changeValue = unitsToValue(capNegativeUnits(fuelUnits));
       const changeOutput =
-        candidateChangeValue.lovelaces === 0n && candidateChangeValue.map.length <= 1
+        changeValue.lovelaces === 0n && changeValue.map.length <= 1
           ? undefined
-          : new TxOut({ address: walletChangeAddr, value: candidateChangeValue });
+          : new TxOut({ address: walletChangeAddr, value: changeValue });
       const outputsWithChange =
         changeOutput === undefined ? [...draft.tx.body.outputs] : [...draft.tx.body.outputs, changeOutput];
-      const inputsWithFuel = [...provisionalInputs, ...selectedFuel];
       const provisional = buildBodyWith(draft.tx, {
-        inputs: inputsWithFuel,
+        inputs: lastInputs,
         outputs: outputsWithChange,
         fee: feeGuess,
       });
       const computedMin = builder.calcMinFee(provisional) + scriptFee;
       const calc = wallet?.fee !== undefined && wallet.fee > computedMin ? wallet.fee : computedMin;
       const nextFee = calc > partialFee ? calc : partialFee;
-      const nextFuelUnits = new Map(totalUnits);
-      addUnitsInto(nextFuelUnits, new Map([["lovelace", nextFee]]), -1n);
-      const nextChangeUnits = capNegativeUnits(nextFuelUnits);
-      const nextChangeValue = unitsToValue(nextChangeUnits);
+      lastFee = nextFee;
+      lastInputs = [...provisionalInputs, ...selectedFuel];
+      lastOutputs = outputsWithChange;
+      lastChange = changeOutput;
+      lastChangeLov = changeValue.lovelaces;
       if (nextFee === feeGuess) {
-        finalFee = nextFee;
-        finalChange = changeOutput;
-        finalInputs = inputsWithFuel;
-        finalOutputs = outputsWithChange;
+        feeFixed = true;
         break;
       }
       feeGuess = nextFee;
-      // check change lovelace enough to remain valid output; advance to round variable
-      const probeOut = new TxOut({ address: walletChangeAddr, value: nextChangeValue });
-      if (nextChangeValue.lovelaces > 0n) {
-        const minChangeLov = minimumLovelaceForOutput(probeOut, BigInt(protocolParams.utxoCostPerByte));
-        if (nextChangeValue.lovelaces < minChangeLov) {
-          // will need more fuel; break to outer selection on next iteration
-          feeGuess = nextFee;
-        }
-      }
-      if (round === 3) {
-        finalFee = nextFee;
-        finalChange = changeOutput;
-        finalInputs = inputsWithFuel;
-        finalOutputs = outputsWithChange;
-      }
     }
-    if (finalFee === targetFee || finalFee > 0n) {
-      const fuelLov = totalUnits.get("lovelace") ?? 0n;
-      if (fuelLov >= finalFee) {
-        // Verify change output min-UTxO if a change output is present and non-zero.
-        if (finalChange !== undefined && finalChange.value.lovelaces > 0n) {
-          const minChange = minimumLovelaceForOutput(
-            new TxOut({ address: walletChangeAddr, value: finalChange.value }),
-            BigInt(protocolParams.utxoCostPerByte),
-          );
-          if (finalChange.value.lovelaces < minChange) continue; // need more wallet UTxOs
-        }
-        break;
-      }
+    if (!feeFixed || lastFee > totalLovelace) continue;
+    if (lastChange !== undefined && lastChangeLov > 0n) {
+      const minChange = minimumLovelaceForOutput(
+        new TxOut({ address: walletChangeAddr, value: lastChange.value }),
+        BigInt(protocolParams.utxoCostPerByte),
+      );
+      if (lastChangeLov < minChange) continue; // dust change: need another fuel UTxO
     }
+    finalFee = lastFee;
+    finalChange = lastChange;
+    finalInputs = lastInputs;
+    finalOutputs = lastOutputs;
+    satisfied = true;
+    break;
   }
 
-  if (finalFee === 0n || finalInputs === provisionalInputs) {
+  if (!satisfied || finalFee === 0n || finalInputs === provisionalInputs) {
     throw new NotEnoughFuelError(targetFee, totalUnits.get("lovelace") ?? 0n);
   }
 

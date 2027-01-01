@@ -13,10 +13,11 @@
  *     exUnits from the full-blueprint fixture are asserted/reported.
  *
  * Golden datum / preSerializedOutput vectors below are computed from the pinned
- * Hydra.Tx.Deposit / Hydra.Contract.Commit / Hydra.Contract.Deposit rules with an
- * independent canonical Plutus Data CBOR encoder (no Haskell hydra-tx binary in the
- * pinned image; see docs/ref-harness.md) and frozen here. Contract/script hashes come
- * from slice 14 vendored contracts.
+ * Hydra.Tx.Deposit / Hydra.Contract.Commit / Hydra.Contract.Deposit rules and
+ * the same @harmoniclabs/plutus-data canonical encoder used by production code
+ * (no Haskell hydra-tx binary in the pinned image; see docs/ref-harness.md) and
+ * frozen here. They pin layout/determinism, not an independent byte oracle.
+ * Contract/script hashes come from slice 14 vendored contracts.
  */
 import { test, expect } from "bun:test";
 import { readFileSync } from "node:fs";
@@ -66,6 +67,7 @@ import {
   InvalidCommitRequestError,
   HYDRA_DEPOSIT_METADATA_LABEL,
   HYDRA_DEPOSIT_TX_NAME,
+  NotEnoughFuelError,
 } from "../src/tx/commitDraft";
 import { parseHydraProtocolParametersJson } from "../src/ledger/params";
 import { hydraScripts } from "../src/tx/scriptCatalogue";
@@ -784,4 +786,49 @@ test("wallet fee balance adds fuel input, change output, and selects only requir
   expect(decoded.body.hash.toString().toLowerCase()).toBe(result.response.txId);
   expect(decoded.body.inputs.length).toBe(2);
   expect(decoded.body.outputs.length).toBe(2);
+});
+
+test("wallet fee balance rejects dust change below min-UTxO with NotEnoughFuelError", () => {
+  const seed = new Uint8Array(32).fill(0x44);
+  const pub = signEd25519_sync(new Uint8Array(32), seed).pubKey;
+  const walletAddr = Address.testnet(Credential.keyHash(hex(blake2b_224(pub))));
+  const fuel = new UTxO({
+    utxoRef: REF_WALLET,
+    resolved: new TxOut({ address: walletAddr, value: Value.lovelaces(200_100n) }),
+  });
+  const request = {
+    [`${"ab".repeat(32)}#0`]: {
+      address: USER_ADDR.toString(),
+      value: { lovelace: 5_000_000 },
+      datum: null,
+      datumhash: null,
+      inlineDatum: null,
+      inlineDatumRaw: null,
+      inlineDatumhash: null,
+      referenceScript: null,
+    },
+  };
+  let err: NotEnoughFuelError | undefined;
+  try {
+    buildCommitDraft({
+      network: "testnet",
+      protocolParams: L1_PROTOCOL_PARAMETERS,
+      headId: HEAD_ID_HEX,
+      deadline: DEADLINE,
+      upperSlot: UPPER_SLOT,
+      request,
+      wallet: {
+        utxos: [fuel],
+        changeAddress: walletAddr,
+        signingKeys: [seed],
+        fee: 200_000n,
+      },
+    });
+  } catch (e) {
+    err = e as NotEnoughFuelError;
+  }
+  expect(err).toBeInstanceOf(NotEnoughFuelError);
+  expect(err!.name).toBe("NotEnoughFuel");
+  expect(err!.requiredFee).toBe(200_000n);
+  expect(err!.availableLovelace).toBe(200_100n);
 });
