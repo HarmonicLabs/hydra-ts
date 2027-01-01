@@ -44,6 +44,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · default · 14-script-catalogue · gate 5131aed9fd05aafe · passed
 - 2026-12-31 · default · 14-script-catalogue · gate 4821f57ed02e958a · passed
 - 2027-01-01 · default · 15-tx-init · gate b3bcfa8b38b584fa · passed
+- 2027-01-01 · default · 16-tx-commit-draft · gate c296a77eb5d1491b · passed
 
 ## Dead ends
 
@@ -65,6 +66,8 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2026-12-31 · hydra-ts · 13-ledger-goldens · `certificateFromCertificateLike` works where `new CertRegistrationDeposit(...)` fails `ConwayTxBody`'s `isCertificate` (`instanceof` sees duplicate ledger-ts module instances via bun import vs internal require); use certificateFromCertificateLike for cert fixtures. `ConwayTxBody` certs require `certs.every(isCertificate)`, so construct through the exported helper. Min-UTxO boundary lovelace fixed point = `coinsPerUtxoByte*(160+out.toCborBytes().length)` iterated; 4310*197=849070 at output cbor len 37.
 - 2026-12-31 · hydra-ts · 14-script-catalogue · `## Research` URLs again carried a trailing backtick (prefetch 404, same trap as slices 02/04/06/09/10/11); actual paths at pin 3432926 are hydra-tx/src/Hydra/Tx/ScriptRegistry.hs and hydra-plutus/scripts/vHead.plutus (both present in the extracted upstream tree), plus hydra-plutus/src/Hydra/Contract.hs + Hydra/Plutus.hs for catalogue fields; no gap filled from memory. Script hash trap verified: hash == blake2b_224(0x03 || decoded cborHex payload) == Script.fromJson(json).hash and size == cborHex byte length (payload bytes) while flat program bytes are size-3 for these >255-byte payloads (CBOR byte-string header).
 
+
+- 2027-01-01 · hydra-ts · 16-tx-commit-draft · at pin 3432926 (2.5.0) /commit is Hydra.Tx.Deposit.depositTx, not the old Commit validator: deposit output locks total deposited value at v_deposit (catalogue hash 8565...be83) with inline DepositDatum {headId 28 bytes, deadline POSIX seconds, commits TxIn-sorted (TxOutRef Constr0 + DataB preSerializedOutput)}; blueprint outputs (if any) become commits keyed blueprintTxId#0.., body outputs replaced [deposit,<blueprint change>], invalidAfter=upperSlot, metadata label 55555 "HydraV2/DepositTx"; slice research URLs 404 again only due trailing backtick (corrected fetch got BlueprintTx/HTTPServer/Commit/Deposit at pin); CIP-55 boundaries: plain key min 857690 vs one-commit deposit-datum min 1525740, Haskell rejectUnobservableDeposit => DepositTooLow source deposit_output.
 
 ## Open questions
 - 2026-12-30 · hydra-ts · KZG MSM engine (pure noble vs WASM/bun:ffi) unmeasured against the 32,768-point CRS — decide in slice 08 with numbers
