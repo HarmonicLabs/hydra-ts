@@ -25,9 +25,9 @@
  */
 import { CborPositiveRational } from "@harmoniclabs/cbor";
 import { blake2b_224 } from "@harmoniclabs/crypto";
-import { DataB, DataI, type Data } from "@harmoniclabs/plutus-data";
+import { DataConstr, DataB, DataI, type Data } from "@harmoniclabs/plutus-data";
 import type { ProtocolParameters } from "@harmoniclabs/cardano-ledger-ts";
-import { TxBuilder } from "@harmoniclabs/buildooor";
+import { TxBuilder, toCostModelV3 } from "@harmoniclabs/buildooor";
 import { bytesToHex, hexToBytes, Party } from "../crypto/hydraKeys";
 import type { HeadParameters } from "../wire/headTypes";
 
@@ -174,17 +174,23 @@ export function headParametersToChain(params: HeadParameters): ChainHeadParamete
   };
 }
 
-/** Typed wrapper for the `ContestationPeriod` on-chain datum field (`DataI ms`). */
-export function contestationPeriodToData(ms: bigint): DataI {
-  return new DataI(ms);
+/**
+ * `Hydra.Data.ContestationPeriod` `PlutusTx.unstableMakeIsData` encoding: a
+ * `Constr 0 [DataI ms]` wrapper (makeIsData does not erase the newtype).
+ */
+export function contestationPeriodToData(ms: bigint): DataConstr {
+  return new DataConstr(0n, [new DataI(ms)]);
 }
 
-/** Typed wrapper for the `DepositPeriod` on-chain datum field (`DataI ms`). */
-export function depositPeriodToData(ms: bigint): DataI {
-  return new DataI(ms);
+/**
+ * `Hydra.Data.DepositPeriod` `PlutusTx.unstableMakeIsData` encoding: a
+ * `Constr 0 [DataI ms]` wrapper (makeIsData does not erase the newtype).
+ */
+export function depositPeriodToData(ms: bigint): DataConstr {
+  return new DataConstr(0n, [new DataI(ms)]);
 }
 
-export type BuildooorProtocolParams = ConstructorParameters<typeof TxBuilder>[0];
+export type BuildooorProtocolParams = NonNullable<ConstructorParameters<typeof TxBuilder>[0]>;
 
 /**
  * `Hydra.Tx.Init` receives `PParams (ShelleyLedgerEra era)` from L1 and hands it to
@@ -193,6 +199,19 @@ export type BuildooorProtocolParams = ConstructorParameters<typeof TxBuilder>[0]
  * structurally identical `@harmoniclabs/cardano-costmodels-ts` values).
  */
 export function toTxBuilderProtocolParams(pp: ProtocolParameters): BuildooorProtocolParams {
+  // cardano-costmodels-ts (via buildooor) spreads `PlutusScriptV3` into the machine
+  // cost table, so a raw 297-entry array must first become the named V3 model object.
+  const rawModels = pp.costModels as unknown as {
+    PlutusScriptV3?: unknown;
+    [key: string]: unknown;
+  };
+  let costModels = pp.costModels;
+  if (Array.isArray(rawModels.PlutusScriptV3)) {
+    costModels = {
+      ...rawModels,
+      PlutusScriptV3: toCostModelV3(rawModels.PlutusScriptV3 as never),
+    } as unknown as ProtocolParameters["costModels"];
+  }
   return {
     txFeePerByte: pp.txFeePerByte,
     txFeeFixed: pp.txFeeFixed,
@@ -208,6 +227,6 @@ export function toTxBuilderProtocolParams(pp: ProtocolParameters): BuildooorProt
       CborPositiveRational,
       CborPositiveRational,
     ],
-    costModels: pp.costModels as NonNullable<BuildooorProtocolParams>["costModels"],
+    costModels: costModels as BuildooorProtocolParams["costModels"],
   };
 }

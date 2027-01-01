@@ -28,11 +28,12 @@ import { Cbor, CborBytes } from "@harmoniclabs/cbor";
 import {
   Application,
   compileUPLC,
+  Constr,
   parseUPLC,
   UPLCConst,
   UPLCProgram,
 } from "@harmoniclabs/buildooor";
-import { DataConstr, DataB, DataI } from "@harmoniclabs/plutus-data";
+import { DataB } from "@harmoniclabs/plutus-data";
 import { Hash32, Script, TxOutRef } from "@harmoniclabs/cardano-ledger-ts";
 import { bytesToHex, hexToBytes } from "../crypto/hydraKeys";
 import { HeadId } from "../wire/headTypes";
@@ -85,7 +86,15 @@ export function hashPlutusV3Payload(payload: Uint8Array): Uint8Array {
  */
 export function mkHeadTokenScript(seedTxIn: TxOutRef): AppliedHeadPolicy {
   if (!(seedTxIn instanceof TxOutRef)) {
-    throw new HeadIdError("mkHeadTokenScript: seed must be a TxOutRef");
+    const candidate = seedTxIn as unknown as { id?: { toBuffer?: () => Uint8Array }; index?: number };
+    if (
+      candidate === null ||
+      typeof candidate !== "object" ||
+      typeof candidate.id?.toBuffer !== "function" ||
+      typeof candidate.index !== "number"
+    ) {
+      throw new HeadIdError("mkHeadTokenScript: seed must be a TxOutRef");
+    }
   }
   const cacheKey = seedTxIn.toString().toLowerCase();
   const cached = policyCache.get(cacheKey);
@@ -101,14 +110,16 @@ export function mkHeadTokenScript(seedTxIn: TxOutRef): AppliedHeadPolicy {
     );
   }
 
-  // `PlutusTx.liftCode` of TxOutRef -> Const Data (Constr 0 [B txId, I ix]) (V3 ToData).
-  const seedData = new DataConstr(0n, [
-    new DataB(seedTxIn.id.toBuffer()),
-    new DataI(BigInt(seedTxIn.index)),
+  // `PlutusTx.liftCode` of TxOutRef (makeLift) builds a UPLC `Constr` data term
+  // `Constr 0 [Const ByteString txId, Const Integer ix]`, which the CEK reduces to a
+  // constructor value; `Case` over that value is then legal on UPLC 1.1 (Plutus V3).
+  const seedTerm = new Constr(0n, [
+    UPLCConst.byteString(new Uint8Array(seedTxIn.id.toBuffer())),
+    UPLCConst.int(BigInt(seedTxIn.index)),
   ]);
   const appliedProgram = new UPLCProgram(
     unapplied.version,
-    new Application(unapplied.body, UPLCConst.data(seedData)),
+    new Application(unapplied.body, seedTerm),
   );
   const flatProgram = compileUPLC(appliedProgram);
   const payload = new Uint8Array(Cbor.encode(new CborBytes(flatProgram)));
