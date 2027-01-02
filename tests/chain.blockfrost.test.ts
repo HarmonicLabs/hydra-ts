@@ -172,8 +172,8 @@ function model(n: number, firstNegative = false): number[] {
   return Array.from({ length: n }, (_, i) => (firstNegative && i === 0 ? -900 : i));
 }
 
-/** Recorded Blockfrost protocol-parameters response shape (Conway). */
-function pparamsFixtureText(): string {
+/** Recorded Blockfrost protocol-parameters response shape (protocol-11: 332/332/350 models). */
+function pparamsFixtureText(v1 = 332, v2 = 332, v3 = 350): string {
   return `{
   "epoch": 100,
   "min_fee_a": 44,
@@ -228,9 +228,9 @@ function pparamsFixtureText(): string {
   "drep_activity": 100,
   "min_fee_ref_script_cost_per_byte": 0.000003,
   "cost_models_raw": {
-    "PlutusV1": ${JSON.stringify(model(166))},
-    "PlutusV2": ${JSON.stringify(model(175))},
-    "PlutusV3": ${JSON.stringify(model(350, true))}
+    "PlutusV1": ${JSON.stringify(model(v1))},
+    "PlutusV2": ${JSON.stringify(model(v2))},
+    "PlutusV3": ${JSON.stringify(model(v3, true))}
   }
 }`;
 }
@@ -1141,7 +1141,7 @@ describe("Blockfrost address UTxO pages and conversion", () => {
 // ---------------------------------------------------------------------------
 
 describe("Blockfrost protocol parameters parse", () => {
-  test("maps the full recorded Conway response to ledger-ts ProtocolParameters", async () => {
+  test("maps the full recorded protocol-11 response (332/332/350 models) to ledger-ts ProtocolParameters", async () => {
     const mock = startMock((request) => {
       if (request.path === "/api/v0/epochs/latest/parameters") return ok(pparamsFixtureText());
       return ok("{}", 404);
@@ -1220,12 +1220,64 @@ describe("Blockfrost protocol parameters parse", () => {
       expect(pp.drepDeposit).toBe(1_000_000_000);
       expect(pp.drepActivityPeriod).toBe(100);
 
-      // Cost models raw: V1 166, V2 175, V3 350 incl. negative -900.
+      // Cost models raw: protocol-11 extended V1/V2 332, V3 350 incl. negative -900.
       const costModels = pp.costModels as unknown as Record<string, unknown>;
-      expect(modelLength(costModels.PlutusScriptV1)).toBe(166);
-      expect(modelLength(costModels.PlutusScriptV2)).toBe(175);
+      expect(modelLength(costModels.PlutusScriptV1)).toBe(332);
+      expect(modelLength(costModels.PlutusScriptV2)).toBe(332);
       expect(modelLength(costModels.PlutusScriptV3)).toBe(350);
       expect(modelValue(costModels.PlutusScriptV3, 0)).toBe(-900);
+    } finally {
+      mock.stop();
+    }
+  });
+
+  test("accepts protocol-10 297-entry V3 models and extended V1/V2 models", () => {
+    const pp10 = parseBlockfrostProtocolParameters(
+      parseBlockfrostJson(pparamsFixtureText(166, 175, 297)),
+    );
+    const cm10 = pp10.costModels as unknown as Record<string, unknown>;
+    expect(modelLength(cm10.PlutusScriptV1)).toBe(166);
+    expect(modelLength(cm10.PlutusScriptV2)).toBe(175);
+    expect(modelLength(cm10.PlutusScriptV3)).toBe(297);
+  });
+
+  test("parseNetworkEras filters empty eras before validating parameters", () => {
+    const raw = JSON.stringify([
+      {
+        era_start: { epoch: 0, slot: 0, time: 0 },
+        era_end: { epoch: 0, slot: 0, time: 0 },
+        // empty era with parameters omitted entirely must be skipped
+      },
+      {
+        era_start: { epoch: 0, slot: 0, time: 1 },
+        era_end: { epoch: 10, slot: 1000, time: 1001 },
+        parameters: { epoch_length: 100, slot_length: 1, safe_zone: 10 },
+      },
+    ]);
+    const history = parseNetworkEras(parseBlockfrostJson(raw));
+    expect(history.summaries).toHaveLength(1);
+    expect(history.summaries[0]!.params.epochLength).toBe(100n);
+  });
+
+  test("getGenesis retries after a failed fetch instead of caching the rejection", async () => {
+    let calls = 0;
+    const mock = startMock((request) => {
+      if (request.path !== "/api/v0/genesis") return ok("{}", 404);
+      calls += 1;
+      if (calls === 1) {
+        return ok(
+          JSON.stringify({ status_code: 400, message: "boom", error: "Bad Request" }),
+          400,
+        );
+      }
+      return ok(GENESIS_PREPROD_FIXTURE);
+    });
+    try {
+      const backend = makeBackend("preprod-key", mock.url);
+      await expect(backend.getGenesis()).rejects.toThrow();
+      const genesis = await backend.getGenesis();
+      expect(calls).toBe(2);
+      expect(genesis.networkMagic).toBe(1n);
     } finally {
       mock.stop();
     }

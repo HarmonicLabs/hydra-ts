@@ -994,15 +994,17 @@ function readProtocolRationals(raw: JsonRecord): RationalFields {
 
 const V1_MODEL_MIN = 166;
 const V2_MODEL_MIN = 175;
-const V3_MODEL_MIN = 350;
+const V3_MODEL_MIN = 251;
+const V4_MODEL_MIN = 1;
 const INT64_MIN = -(2n ** 63n);
 const INT64_MAX = 2n ** 63n - 1n;
 
 /**
  * `toCardanoCostModels`: `cost_models_raw` map ScriptType -> [int] ->
  * canonical ledger-ts cost-model object (PlutusV1/V2/V3, PlutusV4 as unknown
- * language 3). Unknown script types fail with `unsupported cost-model
- * language`; parameter entries are bounded Int64.
+ * language 3). Models may be extended past the minimum size (e.g. protocol-11
+ * carries 332-entry V1/V2 lists, protocol-10 297-entry V3). Unknown script
+ * types fail with `unsupported cost-model language`; entries are bounded Int64.
  */
 function convertCostModelsRaw(value: unknown): Record<string, unknown> {
   if (!isRecord(value)) {
@@ -1014,26 +1016,30 @@ function convertCostModelsRaw(value: unknown): Record<string, unknown> {
       throw providerFailureError(`cost model for ${scriptType} is not an integer list`);
     }
     let outKey: string;
-    let expectedLength: number;
+    let minLength: number;
     switch (scriptType) {
       case "PlutusV1":
         outKey = "PlutusV1";
-        expectedLength = V1_MODEL_MIN;
+        minLength = V1_MODEL_MIN;
         break;
       case "PlutusV2":
         outKey = "PlutusV2";
-        expectedLength = V2_MODEL_MIN;
+        minLength = V2_MODEL_MIN;
         break;
       case "PlutusV3":
         outKey = "PlutusV3";
-        expectedLength = V3_MODEL_MIN;
+        minLength = V3_MODEL_MIN;
+        break;
+      case "PlutusV4":
+        outKey = "PlutusV4";
+        minLength = V4_MODEL_MIN;
         break;
       default:
         throw providerFailureError("unsupported cost-model language");
     }
-    if (modelRaw.length !== expectedLength) {
+    if (modelRaw.length < minLength) {
       throw providerFailureError(
-        `cost model ${outKey} must have exactly ${expectedLength} parameters, got ${modelRaw.length}`,
+        `cost model ${outKey} must have at least ${minLength} parameters, got ${modelRaw.length}`,
       );
     }
     const parameters = modelRaw.map((entry) => {
@@ -1349,8 +1355,9 @@ export function parseNetworkEras(raw: unknown): BlockfrostEraHistory {
     if (!isRecord(entry)) throw providerFailureError("network era: expected an object");
     const startRaw = requireField(entry, ["era_start", "eraStart", "start"], "era_start");
     const endRaw = requireField(entry, ["era_end", "eraEnd", "end"], "era_end");
-    const paramsRaw = requireField(entry, ["parameters", "params"], "parameters");
     // `isEmptyEra` keeps only eras whose start and end boundary times are non-zero.
+    // Upstream applies the filter first, so empty eras (often with missing or
+    // zero parameters) are skipped before any validation.
     const startTmp = isRecord(startRaw) ? fieldOf(startRaw, ["time"]) : null;
     const endTmp = isRecord(endRaw) ? fieldOf(endRaw, ["time"]) : null;
     if (startTmp === null || endTmp === null) {
@@ -1361,14 +1368,15 @@ export function parseNetworkEras(raw: unknown): BlockfrostEraHistory {
     if (!Number.isFinite(startTime) || !Number.isFinite(endTime)) {
       throw providerFailureError("era time must be non-negative");
     }
-    const start = parseEraBound(startRaw, "era_start");
-    const end = parseEraBound(endRaw, "era_end");
-    const params = parseEraParameters(paramsRaw);
     if (startTime === 0 || endTime === 0) {
       // isEmptyEra filters in Haskell: `boundStart /= 0 && boundEnd /= 0` is the
       // keep predicate; names are inverted upstream. Keep when both non-zero.
       continue;
     }
+    const paramsRaw = requireField(entry, ["parameters", "params"], "parameters");
+    const start = parseEraBound(startRaw, "era_start");
+    const end = parseEraBound(endRaw, "era_end");
+    const params = parseEraParameters(paramsRaw);
     if (end.slot < start.slot || end.timeSeconds < start.timeSeconds || end.epoch < start.epoch) {
       throw providerFailureError("era bounds are reversed");
     }
@@ -1949,7 +1957,7 @@ export class BlockfrostBackend {
   getGenesis(): Promise<BlockfrostGenesis> {
     if (this.genesisCache !== null) return Promise.resolve(this.genesisCache);
     if (this.genesisPromise !== null) return this.genesisPromise;
-    this.genesisPromise = (async () => {
+    const promise = (async () => {
       const raw = await this.getJson("/genesis");
       const genesis = parseBlockfrostGenesis(raw);
       this.genesisCache = genesis;
@@ -1963,7 +1971,12 @@ export class BlockfrostBackend {
       });
       return genesis;
     })();
-    return this.genesisPromise;
+    this.genesisPromise = promise;
+    // Upstream memoizes only success: a transient /genesis failure must not poison the cache.
+    void promise.catch(() => {
+      if (this.genesisPromise === promise) this.genesisPromise = null;
+    });
+    return promise;
   }
 
   /** `queryNetworkId = cachedGenesis >>= toCardanoNetworkId . _genesisNetworkMagic`. */
@@ -2206,7 +2219,7 @@ export class BlockfrostBackend {
     }
     const action = async (): Promise<Attempt> => {
       try {
-        const tx = await this.getTx(txHash, this.awaitRetryPolicy);
+        const tx = await this.getTx(txHash, this.blockfrostPolicy);
         return { ok: true, tx };
       } catch (error) {
         if (error instanceof APIBlockfrostError) {
@@ -2352,7 +2365,7 @@ export class BlockfrostBackend {
         (value) => value as BlockfrostTransactionUtxos | null,
         new BlockfrostException("FailedUTxOForHash", txHash),
         async () => {
-          const raw = await this.getJson(`/txs/${txHash}/utxos`, this.awaitRetryPolicy);
+          const raw = await this.getJson(`/txs/${txHash}/utxos`, this.blockfrostPolicy);
           if (!isRecord(raw)) {
             throw new APIBlockfrostError("DecodeError", { detail: "tx utxos: expected an object" });
           }
