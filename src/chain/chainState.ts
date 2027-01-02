@@ -457,8 +457,9 @@ function utxoKey(entry: UTxO): string {
 
 /**
  * `Hydra.Ledger.Cardano.replaceOutputs`: remove spent inputs (by TxIn key) from
- * the previous UTxO map, then union the produced outputs (produced wins on a
- * duplicate key), keeping canonical `UTxO.sort` order.
+ * the previous UTxO map, then union the produced outputs with Haskell
+ * `Map.union` left-bias: a previous entry that survived deletion wins on a
+ * duplicate key; result kept in canonical `UTxO.sort` order.
  */
 export function replaceOutputs(
   spent: readonly TxOutRef[],
@@ -467,11 +468,11 @@ export function replaceOutputs(
 ): UTxO[] {
   const spentKeys = new Set(spent.map((ref) => ref.toString().toLowerCase()));
   const byKey = new Map<string, UTxO>();
+  for (const entry of produced) byKey.set(utxoKey(entry), entry);
   for (const entry of previous) {
     const key = utxoKey(entry);
     if (!spentKeys.has(key)) byKey.set(key, entry);
   }
-  for (const entry of produced) byKey.set(utxoKey(entry), entry);
   return sortUTxO([...byKey.values()]);
 }
 
