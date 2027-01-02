@@ -21,6 +21,7 @@ import {
   decodeSnapshotUTxO,
   writeConfirmedSnapshot,
   writeSnapshotUTxO,
+  buildSnapshotAccumulators,
   type ConfirmedSnapshot,
   type Snapshot,
   type SnapshotUTxO,
@@ -150,10 +151,14 @@ export function admitSnapshot(snapshot: Snapshot): Snapshot {
     throw new ClientInputAdmissionError({ kind: "UnsupportedSnapshotOutputs" });
   }
 
-  // Rebuild accumulators (capacity already checked above).
-  const accumulator = buildFromUTxO([...utxo, ...(utxoToDecommit ?? [])]);
-  const appliedAccumulator =
-    utxoToCommit === null ? accumulator : buildFromUTxO([...utxo, ...utxoToCommit]);
+  // Rebuild accumulators (capacity already checked above) with the same rule
+  // as Hydra constructor: accumulator includes pending decommit, applied
+  // includes pending commit; a PendingDecommit has applied = build(utxo).
+  const { accumulator, appliedAccumulator } = buildSnapshotAccumulators(
+    utxo,
+    utxoToCommit,
+    utxoToDecommit,
+  );
   return { ...snapshot, accumulator, appliedAccumulator };
 }
 

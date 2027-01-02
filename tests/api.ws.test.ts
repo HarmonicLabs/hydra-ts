@@ -39,6 +39,7 @@ import {
   type HeadParameters,
 } from "../src/wire/headTypes.ts";
 import { snapshot, type Snapshot, type SnapshotUTxO } from "../src/wire/snapshot.ts";
+import { buildFromUTxO, getAccumulatorHash } from "../src/accumulator/accumulator.ts";
 import {
   emptyCoordinatedHeadState,
   idleHead,
@@ -760,9 +761,46 @@ describe("ClientInput JSON + admission", () => {
       const confirmed = admitted.snapshot;
       expect(confirmed.kind).toBe("ConfirmedSnapshot");
       if (confirmed.kind === "ConfirmedSnapshot") {
-        expect(confirmed.snapshot.accumulator).not.toBeNull();
-        expect(confirmed.snapshot.appliedAccumulator).not.toBeNull();
+        const snap = confirmed.snapshot;
+        const expectedAccumulator = buildFromUTxO([...snap.utxo, ...(snap.utxoToDecommit ?? [])]);
+        const expectedApplied = buildFromUTxO([...snap.utxo, ...(snap.utxoToCommit ?? [])]);
+        expect(hex(getAccumulatorHash(snap.accumulator))).toBe(
+          hex(getAccumulatorHash(expectedAccumulator)),
+        );
+        expect(hex(getAccumulatorHash(snap.appliedAccumulator))).toBe(
+          hex(getAccumulatorHash(expectedApplied)),
+        );
       }
+    }
+  });
+
+  test("consistent PendingDecommit SideLoadSnapshot has appliedAccumulator = build(utxo)", () => {
+    const file = CLIENT_INPUT_FILES.find((f) => f.type === "SideLoadSnapshot")!;
+    const sample = goldenSample(file);
+    if (sample.snapshot?.snapshot !== undefined) {
+      // Remove the paired commit/deposit id, keep the pending decommit set.
+      sample.snapshot.snapshot.utxoToCommit = null;
+      sample.snapshot.snapshot.depositTxId = null;
+    }
+    const input = decodeClientInputJson(sample);
+    expect(input.kind).toBe("SideLoadSnapshot");
+    const admitted = parseClientInput(input);
+    expect(admitted.kind).toBe("SideLoadSnapshot");
+    if (admitted.kind === "SideLoadSnapshot" && admitted.snapshot.kind === "ConfirmedSnapshot") {
+      const snap = admitted.snapshot.snapshot;
+      expect(snap.utxoToDecommit).not.toBeNull();
+      expect(snap.utxoToCommit).toBeNull();
+      const expectedAccumulator = buildFromUTxO([...snap.utxo, ...snap.utxoToDecommit!]);
+      const expectedApplied = buildFromUTxO(snap.utxo);
+      expect(hex(getAccumulatorHash(snap.accumulator))).toBe(
+        hex(getAccumulatorHash(expectedAccumulator)),
+      );
+      expect(hex(getAccumulatorHash(snap.appliedAccumulator))).toBe(
+        hex(getAccumulatorHash(expectedApplied)),
+      );
+      expect(hex(getAccumulatorHash(snap.appliedAccumulator))).not.toBe(
+        hex(getAccumulatorHash(snap.accumulator)),
+      );
     }
   });
 

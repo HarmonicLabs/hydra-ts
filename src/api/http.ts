@@ -550,8 +550,10 @@ function snapshotAdmissionFailure(snapshot: ConfirmedSnapshot): AdmissionResult 
   const snap = snapshot.snapshot;
   const size =
     snap.utxo.length +
-    (snap.utxoToCommit === null ? 0 : snap.utxoToCommit.length) +
-    (snap.utxoToDecommit === null ? 0 : snap.utxoToDecommit.length);
+    Math.max(
+      snap.utxoToCommit === null ? 0 : snap.utxoToCommit.length,
+      snap.utxoToDecommit === null ? 0 : snap.utxoToDecommit.length,
+    );
   if (size > maxAccumulatorSize) {
     return {
       kind: "failure",
