@@ -1286,15 +1286,14 @@ export function decodeTxJsonBody(raw: unknown, label = "transaction"): Uint8Arra
     const obj = requireRecord(raw, label);
     const cborHex = obj.cborHex;
     bytes = parseHexBytesStrict(cborHex, `${label}.cborHex`);
-    if (obj.type !== undefined) {
-      const type = requireString(obj.type, `${label}.type`);
-      if (type !== "Tx ConwayEra" && type !== "Unwitnessed Tx ConwayEra" && type !== "Witnessed Tx ConwayEra") {
-        throw new ApiEncodingError(`${label}.type: unsupported transaction envelope type ${type}`);
-      }
+    // api.yaml Transaction requires cborHex, description and type.
+    if (obj.type === undefined) throw new ApiEncodingError(`${label}.type: required`);
+    const type = requireString(obj.type, `${label}.type`);
+    if (type !== "Tx ConwayEra" && type !== "Unwitnessed Tx ConwayEra" && type !== "Witnessed Tx ConwayEra") {
+      throw new ApiEncodingError(`${label}.type: unsupported transaction envelope type ${type}`);
     }
-    if (obj.description !== undefined) {
-      requireString(obj.description, `${label}.description`);
-    }
+    if (obj.description === undefined) throw new ApiEncodingError(`${label}.description: required`);
+    requireString(obj.description, `${label}.description`);
     if (obj.txId !== undefined) {
       declaredTxId = parseHexBytesStrict(obj.txId, `${label}.txId`, 32).reduce(
         (acc, b) => acc + b.toString(16).padStart(2, "0"),
@@ -1439,32 +1438,41 @@ export interface DecodedCommitRequest {
 }
 
 export function decodeCommitRequestCbor(bytes: Uint8Array): DecodedCommitRequest {
-  const cursor = tokenCursor(bytes);
-  const tag = readTagText(cursor, "DraftCommitTxRequest");
-  if (tag === "SimpleCommitRequest") {
-    const utxoToCommit = decodeSnapshotUTxO(cursor, "DraftCommitTxRequest.utxoToCommit");
-    if (!cursor.isEmpty()) throw new ApiEncodingError("DraftCommitTxRequest: trailing tokens");
-    return { kind: "simple", utxoToCommit };
-  }
-  if (tag === "FullCommitRequest") {
-    const txBytes = decodeTx(cursor, "DraftCommitTxRequest.blueprintTx");
-    const lookupUTxO = decodeSnapshotUTxO(cursor, "DraftCommitTxRequest.utxo");
-    const changeAddress = readMaybe(cursor, "DraftCommitTxRequest.changeAddress", (child) => {
-      const token = child.take("DraftCommitTxRequest.changeAddress.address");
-      return Address.fromCborObj(token);
-    });
-    if (!cursor.isEmpty()) throw new ApiEncodingError("DraftCommitTxRequest: trailing tokens");
-    let blueprintTx: LedgerTxClass;
-    try {
-      blueprintTx = LedgerTxClass.fromCbor(txBytes);
-    } catch (err) {
-      throw new ApiEncodingError(
-        `DraftCommitTxRequest.blueprintTx: ${err instanceof Error ? err.message : String(err)}`,
-      );
+  // Upstream `decodeWire` turns any malformed body into Left -> 400; wire cursor
+  // errors (WireDecodeError etc.) must not escape as 500.
+  try {
+    const cursor = tokenCursor(bytes);
+    const tag = readTagText(cursor, "DraftCommitTxRequest");
+    if (tag === "SimpleCommitRequest") {
+      const utxoToCommit = decodeSnapshotUTxO(cursor, "DraftCommitTxRequest.utxoToCommit");
+      if (!cursor.isEmpty()) throw new ApiEncodingError("DraftCommitTxRequest: trailing tokens");
+      return { kind: "simple", utxoToCommit };
     }
-    return { kind: "full", blueprintTx, lookupUTxO, changeAddress };
+    if (tag === "FullCommitRequest") {
+      const txBytes = decodeTx(cursor, "DraftCommitTxRequest.blueprintTx");
+      const lookupUTxO = decodeSnapshotUTxO(cursor, "DraftCommitTxRequest.utxo");
+      const changeAddress = readMaybe(cursor, "DraftCommitTxRequest.changeAddress", (child) => {
+        const token = child.take("DraftCommitTxRequest.changeAddress.address");
+        return Address.fromCborObj(token);
+      });
+      if (!cursor.isEmpty()) throw new ApiEncodingError("DraftCommitTxRequest: trailing tokens");
+      let blueprintTx: LedgerTxClass;
+      try {
+        blueprintTx = LedgerTxClass.fromCbor(txBytes);
+      } catch (err) {
+        throw new ApiEncodingError(
+          `DraftCommitTxRequest.blueprintTx: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+      return { kind: "full", blueprintTx, lookupUTxO, changeAddress };
+    }
+    throw new ApiEncodingError(`DraftCommitTxRequest: invalid tag ${tag}`);
+  } catch (err) {
+    if (err instanceof ApiEncodingError) throw err;
+    throw new ApiEncodingError(
+      `DraftCommitTxRequest: invalid CBOR: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
-  throw new ApiEncodingError(`DraftCommitTxRequest: invalid tag ${tag}`);
 }
 
 function createWireHeadId(bytes: Uint8Array): HeadId {

@@ -63,6 +63,7 @@ import {
   buildCommitDraft,
   DepositTooLowError,
   UnsupportedLegacyOutputError,
+  mkSimpleBlueprintTx,
   parseCommitRequestJson,
 } from "../src/tx/commitDraft.ts";
 import { parseHydraProtocolParametersJson } from "../src/ledger/params.ts";
@@ -1021,6 +1022,41 @@ test("POST /commit rejects bad bodies and maps CannotCommit / draft deposit erro
   expect(typeof badJson.json).toBe("string");
   expect(badJson.json).toContain("invalid JSON");
 
+  // Malformed CBOR bodies -> 400 (upstream decodeWire Left), not 500.
+  const emptyCbor = await bytesResponse(app, "/commit", {
+    method: "POST",
+    headers: { "content-type": "application/cbor" },
+    body: new Uint8Array(0),
+  });
+  expect(emptyCbor.status).toBe(400);
+
+  const bogusTag = await bytesResponse(app, "/commit", {
+    method: "POST",
+    headers: { "content-type": "application/cbor" },
+    body: encodeWith((w) => {
+      w.text("NotACommitRequest");
+    }),
+  });
+  expect(bogusTag.status).toBe(400);
+
+  // FullCommitRequest with malformed changeAddress -> 400, not 500.
+  const simpleReq = parseCommitRequestJson(COMMIT_REQUEST_JSON);
+  if (simpleReq.kind !== "simple") throw new Error("expected simple commit request");
+  const blueprintHex = Buffer.from(mkSimpleBlueprintTx(simpleReq.utxoToCommit).toCborBytes()).toString(
+    "hex",
+  );
+  const badAddr = await jsonResponse(app, "/commit", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      blueprintTx: { cborHex: blueprintHex },
+      utxo: COMMIT_REQUEST_JSON,
+      changeAddress: "not-an-address",
+    }),
+  });
+  expect(badAddr.status).toBe(400);
+  expect(badAddr.json).toContain("changeAddress");
+
   // CannotCommit (Idle default projection) -> 400 Head is not open.
   const idleCommit = await jsonResponse(makeApp(), "/commit", {
     method: "POST",
@@ -1130,6 +1166,16 @@ test("POST /transaction accepts golden Conway tx JSON and CBOR, validates bodies
   expect(badHex.status).toBe(400);
   expect(typeof badHex.json).toBe("string");
   expect(badHex.json).toContain("cborHex");
+  expect(calls.length).toBe(before);
+
+  // Missing Transaction envelope fields (api.yaml requires cborHex, description, type) -> 400.
+  const missingType = await jsonResponse(app, "/transaction", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ cborHex: TX_ENVELOPE.cborHex }),
+  });
+  expect(missingType.status).toBe(400);
+  expect(missingType.json).toContain("type");
   expect(calls.length).toBe(before);
 
   // txId mismatch -> 400 with reason, no dispatch.

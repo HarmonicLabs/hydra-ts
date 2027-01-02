@@ -526,30 +526,37 @@ function parseTxOutRefObject(raw: unknown, label: string): TxOutRef {
 /** Parse a `Tx` from CBOR bytes/hex or a text envelope object (`{ cborHex, type?, txId? }`). */
 export function parseBlueprintTx(raw: unknown): Tx {
   if (raw instanceof Tx) return raw;
-  let tx: Tx;
-  if (raw instanceof Uint8Array) {
-    tx = Tx.fromCbor(raw);
-  } else if (typeof raw === "string") {
-    tx = Tx.fromCbor(hexToBytes(raw, "blueprintTx"));
-  } else if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) {
-    const obj = raw as Record<string, unknown>;
-    const cborHex = obj["cborHex"];
-    if (typeof cborHex !== "string") {
-      throw new InvalidCommitRequestError("blueprintTx: missing cborHex text envelope field");
-    }
-    tx = Tx.fromCbor(hexToBytes(cborHex, "blueprintTx.cborHex"));
-    if (typeof obj["txId"] === "string") {
-      const expected = tx.body.hash.toString().toLowerCase();
-      if (obj["txId"].toLowerCase() !== expected) {
-        throw new InvalidCommitRequestError(
-          `blueprintTx: txId mismatch: given ${obj["txId"]} but body hash is ${expected}`,
-        );
+  try {
+    let tx: Tx;
+    if (raw instanceof Uint8Array) {
+      tx = Tx.fromCbor(raw);
+    } else if (typeof raw === "string") {
+      tx = Tx.fromCbor(hexToBytes(raw, "blueprintTx"));
+    } else if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) {
+      const obj = raw as Record<string, unknown>;
+      const cborHex = obj["cborHex"];
+      if (typeof cborHex !== "string") {
+        throw new InvalidCommitRequestError("blueprintTx: missing cborHex text envelope field");
       }
+      tx = Tx.fromCbor(hexToBytes(cborHex, "blueprintTx.cborHex"));
+      if (typeof obj["txId"] === "string") {
+        const expected = tx.body.hash.toString().toLowerCase();
+        if (obj["txId"].toLowerCase() !== expected) {
+          throw new InvalidCommitRequestError(
+            `blueprintTx: txId mismatch: given ${obj["txId"]} but body hash is ${expected}`,
+          );
+        }
+      }
+    } else {
+      throw new InvalidCommitRequestError("blueprintTx: expected cborHex object, hex string, or Tx");
     }
-  } else {
-    throw new InvalidCommitRequestError("blueprintTx: expected cborHex object, hex string, or Tx");
+    return tx;
+  } catch (err) {
+    if (err instanceof InvalidCommitRequestError) throw err;
+    throw new InvalidCommitRequestError(
+      `blueprintTx: invalid CBOR: ${err instanceof Error ? err.message : String(err)}`,
+    );
   }
-  return tx;
 }
 
 // ---------------------------------------------------------------------------
@@ -578,6 +585,17 @@ export type ParsedCommitRequest = ParsedSimpleCommitRequest | ParsedFullCommitRe
  * Also accepts an already-normalised `{ kind: "simple" | "full", ... }` object.
  */
 export function parseCommitRequestJson(raw: unknown): ParsedCommitRequest {
+  // Address.fromString throws raw Hash32 errors on malformed text; upstream
+  // parse failure is a 400, so wrap every changeAddress parse here.
+  const parseChangeAddress = (value: string): Address => {
+    try {
+      return Address.fromString(value);
+    } catch (err) {
+      throw new InvalidCommitRequestError(
+        `changeAddress: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  };
   if (raw instanceof Map) {
     return { kind: "simple", utxoToCommit: normalizeUtxoInput(raw, "utxoToCommit") };
   }
@@ -600,7 +618,7 @@ export function parseCommitRequestJson(raw: unknown): ParsedCommitRequest {
       obj["changeAddress"] === undefined || obj["changeAddress"] === null
         ? null
         : typeof obj["changeAddress"] === "string"
-          ? Address.fromString(obj["changeAddress"])
+          ? parseChangeAddress(obj["changeAddress"])
           : obj["changeAddress"] instanceof Address
             ? obj["changeAddress"]
             : (() => {
@@ -623,7 +641,7 @@ export function parseCommitRequestJson(raw: unknown): ParsedCommitRequest {
     let changeAddress: Address | null = null;
     if (obj["changeAddress"] !== undefined && obj["changeAddress"] !== null) {
       const rawAddr = obj["changeAddress"];
-      if (typeof rawAddr === "string") changeAddress = Address.fromString(rawAddr);
+      if (typeof rawAddr === "string") changeAddress = parseChangeAddress(rawAddr);
       else if (rawAddr instanceof Address) changeAddress = rawAddr;
       else throw new InvalidCommitRequestError("changeAddress: expected string, null, or Address");
     }
