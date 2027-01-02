@@ -1,0 +1,14 @@
+{
+    "samples": [
+        {
+            "headId": "01010100000000010001000001010101",
+            "parties": [
+                {
+                    "vkey": "25da12b1a890acf2f85dbbdedde118e491424a6199f410b55f93ed501c83a850"
+                }
+            ],
+            "tag": "HeadIsOpen"
+        }
+    ],
+    "seed": -1649245230
+}
