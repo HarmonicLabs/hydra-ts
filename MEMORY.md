@@ -65,6 +65,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-02 · default · 30-etcd-subprocess · gate 0507caa2d64ee6a2 · passed
 - 2027-01-02 · default · 31-etcd-kv-client · gate 322dab9473a0ec7a · passed
 - 2027-01-02 · default · 32-network-broadcast · gate 2fd647b2a7f65bf9 · passed
+- 2027-01-02 · default · 33-network-auth-peers · gate 2c4c5128cea23fc8 · passed
 
 ## Dead ends
 
