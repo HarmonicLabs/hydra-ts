@@ -64,6 +64,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-01 · default · 29-node-loop-effects · gate ab612a80855aa1fe · passed
 - 2027-01-02 · default · 30-etcd-subprocess · gate 0507caa2d64ee6a2 · passed
 - 2027-01-02 · default · 31-etcd-kv-client · gate 322dab9473a0ec7a · passed
+- 2027-01-02 · default · 32-network-broadcast · gate 2fd647b2a7f65bf9 · passed
 
 ## Dead ends
 
