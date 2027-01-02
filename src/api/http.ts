@@ -610,14 +610,37 @@ function parseRecoverTxId(segment: string): Uint8Array {
 
 async function handleGetConfig(options: HydraHttpApiOptions): Promise<RoutePayload> {
   const configDoc = options.configDoc;
-  const doc =
+  const rawDoc =
     typeof configDoc === "function"
       ? await (configDoc as () => unknown | Promise<unknown>)()
       : configDoc;
+  const doc = normalizeNodeConfigDoc(rawDoc);
   return {
     status: 200,
     json: doc as ApiJson,
     cbor: encodeJsonValueCbor(doc),
+  };
+}
+
+/**
+ * api.yaml NodeConfig requires `chain.unsynced-period` to be a number; the
+ * effective node config resolves an unset value to half the contestation
+ * period (same as Hydra.Config.UnsyncedPeriod default). Normalise only that
+ * effective field for the HTTP response without mutating the caller's doc.
+ */
+function normalizeNodeConfigDoc(doc: unknown): unknown {
+  if (doc === null || typeof doc !== "object" || Array.isArray(doc)) return doc;
+  const root = doc as Record<string, unknown>;
+  const chain = root.chain;
+  if (chain === null || typeof chain !== "object" || Array.isArray(chain)) return doc;
+  const chainObj = chain as Record<string, unknown>;
+  if (chainObj.mode !== "cardano") return doc;
+  if (chainObj["unsynced-period"] !== null && chainObj["unsynced-period"] !== undefined) return doc;
+  const contestationPeriod = chainObj["contestation-period"];
+  if (typeof contestationPeriod !== "number") return doc;
+  return {
+    ...root,
+    chain: { ...chainObj, "unsynced-period": contestationPeriod * 0.5 },
   };
 }
 

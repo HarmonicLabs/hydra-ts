@@ -19,10 +19,12 @@ import {
   CborMap,
   CborNegInt,
   CborObj,
+  CborPositiveRational,
   CborSimple,
   CborText as CborTextObj,
   CborUInt,
 } from "@harmoniclabs/cbor";
+import { ExBudget } from "@harmoniclabs/plutus-machine";
 import { blake2b_256 } from "@harmoniclabs/crypto";
 import {
   Address,
@@ -1002,7 +1004,72 @@ export function encodeTxIdListCbor(ids: readonly TxId[]): Uint8Array {
 }
 
 export function encodeProtocolParametersCbor(pp: ProtocolParameters): Uint8Array {
-  return Cbor.encode(partialProtocolParametersToCborObj(pp));
+  return Cbor.encode(partialProtocolParametersToCborObj(cloneProtocolParametersForCbor(pp)));
+}
+
+function cloneRationalValue(value: unknown): unknown {
+  if (value instanceof CborPositiveRational) return new CborPositiveRational(value.num, value.den);
+  if (typeof value === "number") return value;
+  if (Array.isArray(value) && value.length === 2) {
+    return [
+      cloneRationalValue(value[0]),
+      cloneRationalValue(value[1]),
+    ];
+  }
+  if (value !== null && typeof value === "object") {
+    const obj = value as { num?: bigint | number; den?: bigint | number; priceMemory?: number; priceSteps?: number };
+    if (obj.num !== undefined && obj.den !== undefined) {
+      return new CborPositiveRational(BigInt(obj.num), BigInt(obj.den));
+    }
+    if (obj.priceMemory !== undefined && obj.priceSteps !== undefined) {
+      return { priceMemory: obj.priceMemory, priceSteps: obj.priceSteps };
+    }
+  }
+  return value;
+}
+
+function cloneExUnitsForCbor(value: unknown): unknown {
+  if (value === null || value === undefined) return value;
+  if (value instanceof ExBudget) return new ExBudget({ mem: value.mem, cpu: value.cpu });
+  if (typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    const mem = obj.mem ?? obj.memory ?? 0n;
+    const cpu = obj.cpu ?? obj.steps ?? 0n;
+    return new ExBudget({ mem: BigInt(String(mem)), cpu: BigInt(String(cpu)) });
+  }
+  return value;
+}
+
+/**
+ * TxBuilder freezes the protocol parameters object it receives, and CBOR
+ * encoding annotates CborObj instances with subCborRef; clone rationals and
+ * execution budgets so GET /protocol-parameters CBOR stays encodable after a
+ * `/commit` draft built from the same params object.
+ */
+function cloneProtocolParametersForCbor(pp: ProtocolParameters): ProtocolParameters {
+  const costModelsRaw = (pp.costModels ?? {}) as Record<string, unknown>;
+  const costModels: Record<string, unknown> = {};
+  for (const key of Object.keys(costModelsRaw)) {
+    const model = costModelsRaw[key];
+    costModels[key] = Array.isArray(model) ? [...model] : model;
+  }
+  const prices = pp.executionUnitPrices as unknown;
+  const executionUnitPrices = Array.isArray(prices)
+    ? [cloneRationalValue(prices[0]), cloneRationalValue(prices[1])]
+    : cloneRationalValue(prices);
+  const pv = pp.protocolVersion as { major?: unknown; minor?: unknown } | undefined;
+  return {
+    ...pp,
+    poolPledgeInfluence: cloneRationalValue(pp.poolPledgeInfluence) as ProtocolParameters["poolPledgeInfluence"],
+    monetaryExpansion: cloneRationalValue(pp.monetaryExpansion) as ProtocolParameters["monetaryExpansion"],
+    treasuryCut: cloneRationalValue(pp.treasuryCut) as ProtocolParameters["treasuryCut"],
+    minfeeRefScriptCostPerByte: cloneRationalValue(pp.minfeeRefScriptCostPerByte) as ProtocolParameters["minfeeRefScriptCostPerByte"],
+    executionUnitPrices: executionUnitPrices as ProtocolParameters["executionUnitPrices"],
+    maxTxExecutionUnits: cloneExUnitsForCbor(pp.maxTxExecutionUnits) as ProtocolParameters["maxTxExecutionUnits"],
+    maxBlockExecutionUnits: cloneExUnitsForCbor(pp.maxBlockExecutionUnits) as ProtocolParameters["maxBlockExecutionUnits"],
+    costModels: costModels as unknown as ProtocolParameters["costModels"],
+    protocolVersion: pv === undefined ? undefined : { major: Number(pv.major ?? 11), minor: Number(pv.minor ?? 0) },
+  } as ProtocolParameters;
 }
 
 /** DraftCommitTxResponse tx / commit tx: CBOR byte string wrapping ledger tx bytes. */
