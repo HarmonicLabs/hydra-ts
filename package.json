@@ -8,7 +8,8 @@
   "scripts": {
     "typecheck": "bun x tsc --noEmit -p tsconfig.json",
     "test": "bun test",
-    "vectors:check": "bun test conformance/vectors.test.ts"
+    "vectors:check": "bun test conformance/vectors.test.ts",
+    "e2e:l1-matrix": "bun scripts/e2e/l1-matrix.ts"
   },
   "dependencies": {
     "@harmoniclabs/buildooor": "0.3.0",
