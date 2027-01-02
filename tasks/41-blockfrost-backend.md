@@ -37,8 +37,8 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `Chain/Blockfrost.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Blockfrost.hs`
-- `Chain/Blockfrost/Client.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Blockfrost/Client.hs`
+- Chain/Blockfrost.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Blockfrost.hs
+- Chain/Blockfrost/Client.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Blockfrost/Client.hs
 
 ## Decisions for the human
 

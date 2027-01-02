@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** M
 **Depends on:** `After #34`
 
@@ -38,10 +38,12 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `WSServer.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/WSServer.hs`
-- `ServerOutput.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/ServerOutput.hs`
-- `ClientInput.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/ClientInput.hs`
+- WSServer.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/WSServer.hs
+- ServerOutput.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/ServerOutput.hs
+- ClientInput.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/ClientInput.hs
 
 ## Decisions for the human
 
 None open — SPEC.md is the contract; raise needs-decision with evidence if anything contradicts it.
+
+> review-reject 2027-01-02T09:40:29.611Z — Scope passes: diff only adds slice-35 files (src/api/ws.ts, clientInput.ts, serverOutput.ts, tests/api.ws.test.ts) plus the pipeline's routine MEMORY.md/research/SOURCES.md artifacts; contracts/** and conformance/vectors/** untouched, no drive-by refactors.; not retried until a human resets the status
