@@ -1,0 +1,165 @@
+{
+  "class": "keys",
+  "derivation_evidence": {
+    "alice_vkey_actual": "d5bf4a3fcce717b0388bcc2749ebc148ad9969b23f45ee1b605fd58778576ac4",
+    "alice_vkey_prefix_expected": "d5bf4a3fcce717b03",
+    "assertion": "show (getVerificationKey (generateSigningKey \"alice\")) `shouldContain` \"d5bf4a3fcce717b03\"",
+    "file": "hydra-node/test/Hydra/CryptoSpec.hs",
+    "line": 68
+  },
+  "keys": [
+    {
+      "name": "alice",
+      "party": {
+        "vkey": "d5bf4a3fcce717b0388bcc2749ebc148ad9969b23f45ee1b605fd58778576ac4"
+      },
+      "seed_sha256_hex": "2bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90",
+      "seed_string": "alice",
+      "signing_key_cbor_hex": "58202bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90",
+      "signing_key_raw_hex": "2bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90",
+      "signing_key_text_envelope": {
+        "cborHex": "58202bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90",
+        "description": "",
+        "type": "HydraSigningKey_ed25519"
+      },
+      "verification_key_cbor_hex": "5820d5bf4a3fcce717b0388bcc2749ebc148ad9969b23f45ee1b605fd58778576ac4",
+      "verification_key_raw_hex": "d5bf4a3fcce717b0388bcc2749ebc148ad9969b23f45ee1b605fd58778576ac4",
+      "verification_key_text_envelope": {
+        "cborHex": "5820d5bf4a3fcce717b0388bcc2749ebc148ad9969b23f45ee1b605fd58778576ac4",
+        "description": "",
+        "type": "HydraVerificationKey_ed25519"
+      }
+    },
+    {
+      "name": "bob",
+      "party": {
+        "vkey": "ecc1b58727f3f12b3194881a9ecb9de0b28ce7b207230d8e930fe1bce75e256c"
+      },
+      "seed_sha256_hex": "81b637d8fcd2c6da6359e6963113a1170de795e4b725b84d1e0b4cfd9ec58ce9",
+      "seed_string": "bob",
+      "signing_key_cbor_hex": "582081b637d8fcd2c6da6359e6963113a1170de795e4b725b84d1e0b4cfd9ec58ce9",
+      "signing_key_raw_hex": "81b637d8fcd2c6da6359e6963113a1170de795e4b725b84d1e0b4cfd9ec58ce9",
+      "signing_key_text_envelope": {
+        "cborHex": "582081b637d8fcd2c6da6359e6963113a1170de795e4b725b84d1e0b4cfd9ec58ce9",
+        "description": "",
+        "type": "HydraSigningKey_ed25519"
+      },
+      "verification_key_cbor_hex": "5820ecc1b58727f3f12b3194881a9ecb9de0b28ce7b207230d8e930fe1bce75e256c",
+      "verification_key_raw_hex": "ecc1b58727f3f12b3194881a9ecb9de0b28ce7b207230d8e930fe1bce75e256c",
+      "verification_key_text_envelope": {
+        "cborHex": "5820ecc1b58727f3f12b3194881a9ecb9de0b28ce7b207230d8e930fe1bce75e256c",
+        "description": "",
+        "type": "HydraVerificationKey_ed25519"
+      }
+    },
+    {
+      "name": "carol",
+      "party": {
+        "vkey": "26b1c72849b93ca53664ca8240643c514c471ca0a4a424e24cf2ccc80a39933e"
+      },
+      "seed_sha256_hex": "4c26d9074c27d89ede59270c0ac14b71e071b15239519f75474b2f3ba63481f5",
+      "seed_string": "carol",
+      "signing_key_cbor_hex": "58204c26d9074c27d89ede59270c0ac14b71e071b15239519f75474b2f3ba63481f5",
+      "signing_key_raw_hex": "4c26d9074c27d89ede59270c0ac14b71e071b15239519f75474b2f3ba63481f5",
+      "signing_key_text_envelope": {
+        "cborHex": "58204c26d9074c27d89ede59270c0ac14b71e071b15239519f75474b2f3ba63481f5",
+        "description": "",
+        "type": "HydraSigningKey_ed25519"
+      },
+      "verification_key_cbor_hex": "582026b1c72849b93ca53664ca8240643c514c471ca0a4a424e24cf2ccc80a39933e",
+      "verification_key_raw_hex": "26b1c72849b93ca53664ca8240643c514c471ca0a4a424e24cf2ccc80a39933e",
+      "verification_key_text_envelope": {
+        "cborHex": "582026b1c72849b93ca53664ca8240643c514c471ca0a4a424e24cf2ccc80a39933e",
+        "description": "",
+        "type": "HydraVerificationKey_ed25519"
+      }
+    },
+    {
+      "name": "zcarol",
+      "party": {
+        "vkey": "fcb9b86ded38b02ecdc4f8afcb776f91e5dbc7fc9d41b764235cf838272147ee"
+      },
+      "seed_sha256_hex": "f25b96da7e753c0524c39d41a6c0d7058f2e745118e9392d15e0b547de1eb1ea",
+      "seed_string": "zcarol",
+      "signing_key_cbor_hex": "5820f25b96da7e753c0524c39d41a6c0d7058f2e745118e9392d15e0b547de1eb1ea",
+      "signing_key_raw_hex": "f25b96da7e753c0524c39d41a6c0d7058f2e745118e9392d15e0b547de1eb1ea",
+      "signing_key_text_envelope": {
+        "cborHex": "5820f25b96da7e753c0524c39d41a6c0d7058f2e745118e9392d15e0b547de1eb1ea",
+        "description": "",
+        "type": "HydraSigningKey_ed25519"
+      },
+      "verification_key_cbor_hex": "5820fcb9b86ded38b02ecdc4f8afcb776f91e5dbc7fc9d41b764235cf838272147ee",
+      "verification_key_raw_hex": "fcb9b86ded38b02ecdc4f8afcb776f91e5dbc7fc9d41b764235cf838272147ee",
+      "verification_key_text_envelope": {
+        "cborHex": "5820fcb9b86ded38b02ecdc4f8afcb776f91e5dbc7fc9d41b764235cf838272147ee",
+        "description": "",
+        "type": "HydraVerificationKey_ed25519"
+      }
+    }
+  ],
+  "method": "derived: Hydra.Tx.Crypto.Signature.generateSigningKey at pinned commit (seed string -> SHA256(seed) -> Ed25519 keypair); signatures are deterministic RFC 8032 Ed25519 over message_hex",
+  "schema": "hydra-ts/vectors/1",
+  "signatures": [
+    {
+      "key": "alice",
+      "message_hex": "68796472612d74732f766563746f722f736861726564",
+      "message_utf8": "hydra-ts/vector/shared",
+      "name": "shared-alice",
+      "signature_hex": "d90c337ee67808bc93f1db7cb1ca32c151cbe58959f6d91e2ded33c952c6afab2dfd6f83f6c132bd5ed6201347fd2b365fffdd60712022bdc23d3b5990e47b0f"
+    },
+    {
+      "key": "bob",
+      "message_hex": "68796472612d74732f766563746f722f736861726564",
+      "message_utf8": "hydra-ts/vector/shared",
+      "name": "shared-bob",
+      "signature_hex": "b3aa82786d4c63f965f7904060fac471b8c8d24f22347c053dfe32f82bbc198f3a39788ac4dc0b802a5a02885a04947261913f567a8521367d48f88e9636d909"
+    },
+    {
+      "key": "carol",
+      "message_hex": "68796472612d74732f766563746f722f736861726564",
+      "message_utf8": "hydra-ts/vector/shared",
+      "name": "shared-carol",
+      "signature_hex": "a047e58038db0e09f847fa298cae4cc6deb3592e97d324e8fa17876a077c0e85d9889c34fb0d69480d30e327ade5254b01977a51a29dc04fb0e4ae9e5f39990a"
+    },
+    {
+      "key": "zcarol",
+      "message_hex": "68796472612d74732f766563746f722f736861726564",
+      "message_utf8": "hydra-ts/vector/shared",
+      "name": "shared-zcarol",
+      "signature_hex": "98392c5ba7c8172001c61b206fbb3df0efd549c647a1a34d1660d92d5c9c8b5772285aa3925ab8728499d3c07c9026695798efb3ef400141f9a405a76aa8fe02"
+    },
+    {
+      "key": "alice",
+      "message_hex": "68796472612d74732f766563746f722f616c696365",
+      "message_utf8": "hydra-ts/vector/alice",
+      "name": "alice-alice",
+      "signature_hex": "58b633b035243871779b81a64f17a96f4114bd4050a4948492153ba5fbfe5d77ee882958930dfcdbe1d73dee9acb6c773da987c1c8396f4a13ee9821354fa205"
+    },
+    {
+      "key": "bob",
+      "message_hex": "68796472612d74732f766563746f722f626f62",
+      "message_utf8": "hydra-ts/vector/bob",
+      "name": "bob-bob",
+      "signature_hex": "aa4edad45e5de0af12c9cf03c3a21b1bc621c834a48012b1a3dbcc984438d6af433a38011db3070f86fbbc6a7f7cce385a944792704693d58cb2f3cb6b5a790b"
+    },
+    {
+      "key": "carol",
+      "message_hex": "68796472612d74732f766563746f722f6361726f6c",
+      "message_utf8": "hydra-ts/vector/carol",
+      "name": "carol-carol",
+      "signature_hex": "9d765ad7360d29cb1197258692978c2274b539e349034e5cfd7d6bd16a3e416a4355ba88ebd68b8d5837fc67dd2c122a2ea68d6d69416ef55ecaf43c16417907"
+    },
+    {
+      "key": "zcarol",
+      "message_hex": "68796472612d74732f766563746f722f7a6361726f6c",
+      "message_utf8": "hydra-ts/vector/zcarol",
+      "name": "zcarol-zcarol",
+      "signature_hex": "43bc3bffbce1069cc8c315f7fe7580335e07db1296d50058ffe829aa9e0d61ecd4660e6d02cd4102eec7ed95fb50af5cab6a40f63306f326875654cf3c860f0e"
+    }
+  ],
+  "text_envelope_types": {
+    "signing_key": "HydraSigningKey_ed25519",
+    "verification_key": "HydraVerificationKey_ed25519"
+  },
+  "upstream_commit": "343292628ec5f2b0c4306e108378cc46b906b525"
+}

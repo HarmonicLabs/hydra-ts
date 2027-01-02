@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** M
 **Depends on:** `After #37`
 
@@ -37,8 +37,8 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `Chain/Direct.hs (client imports) = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Direct.hs`
-- `Direct/TimeHandle.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Direct/TimeHandle.hs`
+- Chain/Direct.hs (client imports) = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Direct.hs
+- Direct/TimeHandle.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Chain/Direct/TimeHandle.hs
 
 ## Loaded skills
 

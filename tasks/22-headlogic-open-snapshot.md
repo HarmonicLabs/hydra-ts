@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** M
 **Depends on:** `After #21`
 
@@ -50,3 +50,4 @@ Must not touch: contracts/**, conformance/vectors/**.
 ## Decisions for the human
 
 None open — SPEC.md is the contract; raise needs-decision with evidence if anything contradicts it.
+

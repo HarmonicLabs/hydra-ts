@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** S
 **Depends on:** `After #32`
 
@@ -36,7 +36,7 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `Network/Authenticate.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Network/Authenticate.hs`
+- Network/Authenticate.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Network/Authenticate.hs
 
 ## Decisions for the human
 

@@ -1,0 +1,1302 @@
+{
+  "schema": "hydra-ts/e2e-l1-matrix/1",
+  "protocolVersion": "2.5.0",
+  "generatedAt": "2027-01-02T18:32:26.784Z",
+  "mode": "simulated",
+  "backends": [
+    {
+      "name": "direct-cardano-node",
+      "kind": "direct",
+      "implementation": "cardano-node",
+      "transport": "simulated",
+      "target": "simulated://cardano-node",
+      "networkMagic": null,
+      "probe": {
+        "mode": "simulated",
+        "ok": true,
+        "detail": "in-process L1 chain model for direct-cardano-node (no external endpoint configured)"
+      },
+      "lifecycle": {
+        "backendName": "direct-cardano-node",
+        "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+        "headSeed": "2234326632316235376165363431663833643461316263363234393138356161326164363038633734653730663035376230333832613263323165383835633431233122",
+        "finalized": true,
+        "headIsFinalized": true,
+        "steps": [
+          {
+            "step": "open",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "commit",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "restart",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "decommit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 2,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "decrement",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "close",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "contest",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "ready-to-fanout",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "fanout",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          },
+          {
+            "step": "settled",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "ok": true
+          }
+        ],
+        "restart": {
+          "nodeRole": "party-b",
+          "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+          "replayedEvents": 33,
+          "stateMatch": true,
+          "before": "Open|86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38|v2|sn3|local=bc0c201a7b71fc31aa7fdcb1046070b6d68304e38d25f18f26b43706945bf32a#0,d609780cd63a9ad47423a78b7c778bb949f1d9dc92e3273213844135e84f55fe#0|txs=0",
+          "after": "Open|86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38|v2|sn3|local=bc0c201a7b71fc31aa7fdcb1046070b6d68304e38d25f18f26b43706945bf32a#0,d609780cd63a9ad47423a78b7c778bb949f1d9dc92e3273213844135e84f55fe#0|txs=0"
+        },
+        "nodes": [
+          {
+            "role": "party-a",
+            "nodeId": "5d7651046e2da57a508366064e73a6614c8443a514e24fce5c1bbfeab421fc4b",
+            "onChainId": "8b218424ad74df25d35c2ea8e094a4c5c5aeb2cbb442419331569313",
+            "finalState": "Finalized",
+            "finalHeadId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "NodeSynced",
+              "HeadIsOpen",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "HeadIsClosed",
+              "SnapshotConfirmed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          },
+          {
+            "role": "party-b",
+            "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+            "onChainId": "257142d4d679c6c25ac4927eb220a86fa03e0b07c04d4310961ec9ec",
+            "finalState": "Finalized",
+            "finalHeadId": "86af6312f2c683f8d84a46e789c9a848523b1dc70520ba1ef0cbae38",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "HeadIsClosed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          }
+        ],
+        "txIds": [
+          "12a8f8b4232b1ba44d1e1c3b7b5fc12ad181fa3c0bfb2e744c4f1f4da5189911",
+          "efee5f2eb9bc4168ce02267bb9f201133d1905f8797eea0ad7bcecc4d5efd29a",
+          "c0ef28a644974a7c42dd9f989ce3505436dc53363b836b318c3ce1ba3bdc040f",
+          "9a57abb8c4614c10978bdf8521dba2a5eef709db095ff765b58e93d03a9ca28e",
+          "d609780cd63a9ad47423a78b7c778bb949f1d9dc92e3273213844135e84f55fe",
+          "84c436ad80d3044bedf373d0028a92257dfbf37098f837da0c3232c21770fc8a",
+          "9236209e57f1ca2ccaf6f627be7e3250dd6ec89168eb3d5c8809e9ad37bff8f5",
+          "66c60b6f78ce8faf425c177a5976a5761387940a8de0d203fc0a3945f325e07c",
+          "311e045c531f44ef3da8051b840b131ae12f15dc485921e4af8547a0618a458d",
+          "87deb5e1f3dbc2028390d7bc99048793458e526c2b4e57e5c5875c70c3ac77e6",
+          "66ef1a166ddbe16b316c3731d4c11c37d91252769e94905d06dc47b3fe228a37",
+          "0f076bf843e56204f8dd7cde995f07b1b306f96dfe694b788db8749be64a8d49",
+          "5bea1ddb0ecd2f3c2ce53574596c7c9af55f66b81b3c22201931c730fb9c6550",
+          "405d03d66ca9a4bf1aaebb55232459d57bd290d10a7a95f6c650b4b1fff224cb",
+          "8d2f9974d4724dcf643df067881d730867e73990dd8ed0bf35470743fa651dee",
+          "717f332731ca47701aec0284fd9a84a6fd178783047c8e5ec17b216117b1537a",
+          "bf8674f0268df7022e524e4830fc2723ea4dbb49307a10630834af847d807ca1",
+          "2e457de3a66e2f1a5cbb23b0d773b533eca3a6153a8e8790568c8e184e3dc67f"
+        ],
+        "snapshotNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "apiOutputTags": [
+          "NodeSynced",
+          "HeadIsOpen",
+          "CommitRecorded",
+          "DepositActivated",
+          "SnapshotConfirmed",
+          "CommitApproved",
+          "CommitFinalized",
+          "TxValid",
+          "DecommitRequested",
+          "DecommitApproved",
+          "DecommitFinalized",
+          "HeadIsClosed",
+          "HeadIsContested",
+          "ReadyToFanout",
+          "HeadIsFinalized"
+        ],
+        "finalizedOutputCount": 1
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "direct-dingo",
+      "kind": "direct",
+      "implementation": "dingo",
+      "transport": "simulated",
+      "target": "simulated://dingo",
+      "networkMagic": null,
+      "probe": {
+        "mode": "simulated",
+        "ok": true,
+        "detail": "in-process L1 chain model for direct-dingo (no external endpoint configured)"
+      },
+      "lifecycle": {
+        "backendName": "direct-dingo",
+        "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+        "headSeed": "2263303162336562623731333130633536323064363862613833643563303432613631343465313933643731303761396435383137346338376338393231666665233122",
+        "finalized": true,
+        "headIsFinalized": true,
+        "steps": [
+          {
+            "step": "open",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "commit",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "restart",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "decommit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 2,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "decrement",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "close",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "contest",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "ready-to-fanout",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "fanout",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          },
+          {
+            "step": "settled",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "ok": true
+          }
+        ],
+        "restart": {
+          "nodeRole": "party-b",
+          "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+          "replayedEvents": 33,
+          "stateMatch": true,
+          "before": "Open|85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289|v2|sn3|local=3c4eec123ec77e4b13a1c55b64a70be52bdeffbfcc26c69dc73c0f78e1c44dda#0,4243912f2742d68e40ea6801f672e0f945a80241a952dade1d4ae1cb5297b180#0|txs=0",
+          "after": "Open|85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289|v2|sn3|local=3c4eec123ec77e4b13a1c55b64a70be52bdeffbfcc26c69dc73c0f78e1c44dda#0,4243912f2742d68e40ea6801f672e0f945a80241a952dade1d4ae1cb5297b180#0|txs=0"
+        },
+        "nodes": [
+          {
+            "role": "party-a",
+            "nodeId": "5d7651046e2da57a508366064e73a6614c8443a514e24fce5c1bbfeab421fc4b",
+            "onChainId": "8b218424ad74df25d35c2ea8e094a4c5c5aeb2cbb442419331569313",
+            "finalState": "Finalized",
+            "finalHeadId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "NodeSynced",
+              "HeadIsOpen",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "HeadIsClosed",
+              "SnapshotConfirmed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          },
+          {
+            "role": "party-b",
+            "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+            "onChainId": "257142d4d679c6c25ac4927eb220a86fa03e0b07c04d4310961ec9ec",
+            "finalState": "Finalized",
+            "finalHeadId": "85e3d8539511cf07c01b704c85c180180801d84300f4c10210f61289",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "HeadIsClosed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          }
+        ],
+        "txIds": [
+          "7aa6e57d1dfa6e1ba7c0442e20ea32cdf658839b44fad81ce940b6e18f09f141",
+          "bf8a49dc4d31e30db42f45bb660163edfe1a4c56731209169a9ab532e0700570",
+          "3ed1e377633ecedb3a51483b4e2df56c04e3d7ab04f748fdf60ab547d6cecd5b",
+          "f8feeb56cd5f4abbd26c1c8b2de08fa70606384dd35c4f05cdecf1d954473a71",
+          "3c4eec123ec77e4b13a1c55b64a70be52bdeffbfcc26c69dc73c0f78e1c44dda",
+          "65733335e481b9062c8d43f617c731b36d33758e2273f04a7dc4e69e294a51b4",
+          "c950c8ef127b56e97fd3adfb8712b70897b24e13a0d075aba9232cd87999d3b4",
+          "f35e999c6c885c453c6f8b83e21f53b0d8a5a83fca0c42b4207a4deeb84da09c",
+          "96f63f18c48cbcdffddd6f3007dacb93ddaf9d3e29c3b9a789a5e33147801882",
+          "9ecf6cc1561a5c9d1f293c0e335bece4ef4977a979288d5b404bb7f7716881f3",
+          "26b062898be9f4b61e67a4a2ed0277e0c9f3482d5ef37f51b6d12a9bcb5e47bf",
+          "7a1e14ea26fce5e68d6627a98e6f874c09a108883a3bd690debd9de0593b7c4d",
+          "b110290a1976664f189db38bd1a5cf8f59b27c6adec3e8ab52f7fadf9292c756",
+          "2a2b6d0289ff0872c3c06b914799e68903ff4af670eefd0ebfbd8709a8c3dc68",
+          "083cee59222b005c5b7716aac2240ed420c290be748fefb5bb837dee60f5c533",
+          "af9da9d9a55efe2508488e64f4024073b84ad315cbe9aa0c23dbb910ba954077",
+          "e0c54a76409626276a8ad3224ea283822dbebfe642c59217ad72681dccb04087",
+          "f7781e18db0e390bb3bb9468f4d51768af6e1f6428755b9cb2152753c56c0a0b"
+        ],
+        "snapshotNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "apiOutputTags": [
+          "NodeSynced",
+          "HeadIsOpen",
+          "CommitRecorded",
+          "DepositActivated",
+          "SnapshotConfirmed",
+          "CommitApproved",
+          "CommitFinalized",
+          "TxValid",
+          "DecommitRequested",
+          "DecommitApproved",
+          "DecommitFinalized",
+          "HeadIsClosed",
+          "HeadIsContested",
+          "ReadyToFanout",
+          "HeadIsFinalized"
+        ],
+        "finalizedOutputCount": 1
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "direct-gerolamo",
+      "kind": "direct",
+      "implementation": "gerolamo",
+      "transport": "simulated",
+      "target": "simulated://gerolamo",
+      "networkMagic": null,
+      "probe": {
+        "mode": "simulated",
+        "ok": true,
+        "detail": "in-process L1 chain model for direct-gerolamo (no external endpoint configured)"
+      },
+      "lifecycle": {
+        "backendName": "direct-gerolamo",
+        "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+        "headSeed": "2261393866336561346431336664396637633961626564363934616336623262303361353137326339353131653764333164616565393934326533323634393466233122",
+        "finalized": true,
+        "headIsFinalized": true,
+        "steps": [
+          {
+            "step": "open",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "commit",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "restart",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "decommit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 2,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "decrement",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "close",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "contest",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "ready-to-fanout",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "fanout",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          },
+          {
+            "step": "settled",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "ok": true
+          }
+        ],
+        "restart": {
+          "nodeRole": "party-b",
+          "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+          "replayedEvents": 33,
+          "stateMatch": true,
+          "before": "Open|cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5|v2|sn3|local=322031af759e260761ed4ee3cb2cd8ad45f05d8cfa7dfd11aac4f8d27fb73ca2#0,8275c152f0e82fcbf2dae8612f152b7f7f79f887abee5e8ed130458abb66539e#0|txs=0",
+          "after": "Open|cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5|v2|sn3|local=322031af759e260761ed4ee3cb2cd8ad45f05d8cfa7dfd11aac4f8d27fb73ca2#0,8275c152f0e82fcbf2dae8612f152b7f7f79f887abee5e8ed130458abb66539e#0|txs=0"
+        },
+        "nodes": [
+          {
+            "role": "party-a",
+            "nodeId": "5d7651046e2da57a508366064e73a6614c8443a514e24fce5c1bbfeab421fc4b",
+            "onChainId": "8b218424ad74df25d35c2ea8e094a4c5c5aeb2cbb442419331569313",
+            "finalState": "Finalized",
+            "finalHeadId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "NodeSynced",
+              "HeadIsOpen",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "HeadIsClosed",
+              "SnapshotConfirmed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          },
+          {
+            "role": "party-b",
+            "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+            "onChainId": "257142d4d679c6c25ac4927eb220a86fa03e0b07c04d4310961ec9ec",
+            "finalState": "Finalized",
+            "finalHeadId": "cf9964eae79ebd81bb84a23c39bf0dac7bd6ede2718ddf21162ca6a5",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "HeadIsClosed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          }
+        ],
+        "txIds": [
+          "b5500f44ff743b8bd23a94e1ce74ac30d551c72b251422421495561f75180b7e",
+          "d6570b761268acbd9446af160cf50922c09872d73f6f1403b877c1230f4f94f9",
+          "aeac414a7f0c0a68c4b2410a0f050d0af80b0220804e39cbcf25042fe34e9d15",
+          "547e3146ce8b591a19343df6a6592e167b937e10d79c6866ac638e05f80dd4b7",
+          "322031af759e260761ed4ee3cb2cd8ad45f05d8cfa7dfd11aac4f8d27fb73ca2",
+          "9e82ee2dea4d0223859bfbba682beeb9408e3a852ff30eb891643c3d5020ba6f",
+          "68124441b2f5c1cd48b08a1745de73bb7b08d8d53ac2791af518db61f1da0788",
+          "aee89a1ea78d9d763651e6768b8871e8cd238afb0bc8d702a5a9be924be7b97e",
+          "6e758635ca056cf31fd3ab8500bd541b46d4986aff4b717547f4114d5c225199",
+          "ac838568bcd8ac5629f67420977e5d3d7e6c9962d1879c17f87adac65545a905",
+          "446c7d3d7507410a9815b1d7ebec91c1b9a27cfac06d2f8f40912bd39429be47",
+          "a57037e5506d70fda890d2d46e109717b986d96c3fa1ff5ab399e3dba6217235",
+          "79b8d28f4c47f897b71b5aa70ca2e69dd2a1e48f83d319d5ca3a184a485ffa4e",
+          "378c987c231815fc80b772c6009e56b187f42e5d986e85aee798d1d208d5509b",
+          "0a7b2776ec6b3e5369eb005a8ca43ed3a528381fd1e2eca06d64ae746138b39c",
+          "ae2b75b5c35a6df5f0a0289ce63cc820036a9b6add9c88ef0bcc8f1ec61fbb2f",
+          "2b72b4d5b12a8a0c1fa58c395f766841414b309439a9b26f30eeb1c09597d473",
+          "04fc33842ead8daff9dae43cf68217766fbdf7677aac35034ddd3641ef460a74"
+        ],
+        "snapshotNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "apiOutputTags": [
+          "NodeSynced",
+          "HeadIsOpen",
+          "CommitRecorded",
+          "DepositActivated",
+          "SnapshotConfirmed",
+          "CommitApproved",
+          "CommitFinalized",
+          "TxValid",
+          "DecommitRequested",
+          "DecommitApproved",
+          "DecommitFinalized",
+          "HeadIsClosed",
+          "HeadIsContested",
+          "ReadyToFanout",
+          "HeadIsFinalized"
+        ],
+        "finalizedOutputCount": 1
+      },
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "blockfrost-ryo",
+      "kind": "blockfrost",
+      "implementation": "ryo",
+      "transport": "simulated",
+      "target": "simulated://ryo",
+      "networkMagic": null,
+      "probe": {
+        "mode": "simulated",
+        "ok": true,
+        "detail": "in-process L1 chain model for blockfrost-ryo (no external endpoint configured)"
+      },
+      "lifecycle": {
+        "backendName": "blockfrost-ryo",
+        "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+        "headSeed": "2263656463306161363366386462316638663966326239323966643965363162656636613130656132313835386465356333663039633933633233336631363033233122",
+        "finalized": true,
+        "headIsFinalized": true,
+        "steps": [
+          {
+            "step": "open",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "commit",
+            "state": "Open",
+            "snapshotNumber": 0,
+            "snapshotVersion": 0,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 1,
+            "snapshotVersion": 1,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 2,
+            "snapshotVersion": 1,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "restart",
+            "state": "Open",
+            "snapshotNumber": 3,
+            "snapshotVersion": 2,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "decommit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 2,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "decrement",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "deposit",
+            "state": "Open",
+            "snapshotNumber": 4,
+            "snapshotVersion": 3,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "increment",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "l2-tx",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "snapshot",
+            "state": "Open",
+            "snapshotNumber": 5,
+            "snapshotVersion": 4,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "close",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "contest",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "ready-to-fanout",
+            "state": "Closed",
+            "snapshotNumber": 6,
+            "snapshotVersion": 4,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "fanout",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          },
+          {
+            "step": "settled",
+            "state": "Finalized",
+            "snapshotNumber": 6,
+            "snapshotVersion": 0,
+            "headId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "ok": true
+          }
+        ],
+        "restart": {
+          "nodeRole": "party-b",
+          "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+          "replayedEvents": 33,
+          "stateMatch": true,
+          "before": "Open|8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a|v2|sn3|local=d7b391a79ea335051af5c148af273a19b7cf95bab1e58f5186fa0459d1981c01#0,fdbc9b1b8aaed42a5cfdb7f921247c1171e5c33c2abf4b6cef61bf9f40696a97#0|txs=0",
+          "after": "Open|8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a|v2|sn3|local=d7b391a79ea335051af5c148af273a19b7cf95bab1e58f5186fa0459d1981c01#0,fdbc9b1b8aaed42a5cfdb7f921247c1171e5c33c2abf4b6cef61bf9f40696a97#0|txs=0"
+        },
+        "nodes": [
+          {
+            "role": "party-a",
+            "nodeId": "5d7651046e2da57a508366064e73a6614c8443a514e24fce5c1bbfeab421fc4b",
+            "onChainId": "8b218424ad74df25d35c2ea8e094a4c5c5aeb2cbb442419331569313",
+            "finalState": "Finalized",
+            "finalHeadId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "NodeSynced",
+              "HeadIsOpen",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "HeadIsClosed",
+              "SnapshotConfirmed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          },
+          {
+            "role": "party-b",
+            "nodeId": "0edd10f488c2ca87c475d77b58da6755899ad774ff947eb6be2cf4bbf16d8201",
+            "onChainId": "257142d4d679c6c25ac4927eb220a86fa03e0b07c04d4310961ec9ec",
+            "finalState": "Finalized",
+            "finalHeadId": "8febadb4a9f8b2afdb6420ca06b8db0f86dcd7e4e6a4b5d55afacb6a",
+            "headIsFinalized": true,
+            "apiOutputTags": [
+              "DecommitRequested",
+              "SnapshotConfirmed",
+              "DecommitApproved",
+              "DecommitFinalized",
+              "CommitRecorded",
+              "DepositActivated",
+              "SnapshotConfirmed",
+              "CommitApproved",
+              "CommitFinalized",
+              "TxValid",
+              "SnapshotConfirmed",
+              "HeadIsClosed",
+              "HeadIsContested",
+              "ReadyToFanout",
+              "HeadIsFinalized"
+            ],
+            "localUtxoCount": 0
+          }
+        ],
+        "txIds": [
+          "96ce2ee22d4c64c03c6387524d1cf41d57798ea610e8d2f70070f2efc1626353",
+          "7c4c5af7af35c20929347edd566b6fbfdfa1d25e76113f7b986f40d0ea2f7baa",
+          "94264f149705441610ae0ae9695e4b2b7e34aea8e84136d9c0730c2250b59e8f",
+          "b11cbf03e4d547091db138de5c35ef305ef1ce6ec11e1be81df27bee21143a9e",
+          "fdbc9b1b8aaed42a5cfdb7f921247c1171e5c33c2abf4b6cef61bf9f40696a97",
+          "dbca88ef6cb9b819fb10f3e69048efc3d2404f2d9c91ead51d036436227da6d5",
+          "c6927a17ebc83818e3c5dd1d049ab197b41d62e92fd15d486685f4724d76ef39",
+          "7e56529b1e9821c6f762fc813a8420163f1fd0aed9a3c6e9f97468cdfae9011f",
+          "81be522bf1842b05ae9ca0f353374bc69636f8d13a0a693bd78585662f9cee8d",
+          "e7e3f63bf98027d567b3bac3d06045215da1ab8889a27be8470401d1785dc60f",
+          "212441d9c594f9bc02104709b60fdc5df1ce891d091ff8e74434318ff4da9258",
+          "5563c46135f3f17e41302390dd471b2cfd8051a10ea93c843462b75ef8d7963a",
+          "4ea25ea8ecf43e2681b05207287b5bd83b12ceea0fe4a7df9880caf6409a3e23",
+          "8ca4e2dfc9785988a98bf7319294f71b8e8da28ec63753ba59275555e479c3a0",
+          "ea3b9aa06b5a87e8074cbdf910728edd775c19ecf24fb3ae9f32154680436872",
+          "ed7bfe64f7d2c504c4481a4c71c1d9a809437ba2bf678926316cdaf4c33aa618",
+          "086495dc1773d59a69572a2e3a852eced2823c7a7da96ea253bcc4b7d7ba2e2d",
+          "c813bc98fd30006d013b4e29f67e8b4fda07ba4172a7af9e44809edf4f1532e2"
+        ],
+        "snapshotNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "apiOutputTags": [
+          "NodeSynced",
+          "HeadIsOpen",
+          "CommitRecorded",
+          "DepositActivated",
+          "SnapshotConfirmed",
+          "CommitApproved",
+          "CommitFinalized",
+          "TxValid",
+          "DecommitRequested",
+          "DecommitApproved",
+          "DecommitFinalized",
+          "HeadIsClosed",
+          "HeadIsContested",
+          "ReadyToFanout",
+          "HeadIsFinalized"
+        ],
+        "finalizedOutputCount": 1
+      },
+      "ok": true,
+      "error": null
+    }
+  ],
+  "summary": {
+    "backends": 4,
+    "okBackends": 4,
+    "finalizedBackends": 4,
+    "ok": true
+  }
+}
