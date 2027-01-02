@@ -65,11 +65,11 @@ import {
   projectFromFileWithBaseUrl,
   requireBlockfrostBaseUrl,
   retrying,
+  retryOnBlockfrostError,
   showApiBlockfrostError,
   submissionRetryPolicy,
   toCardanoNetworkId,
   type BlockfrostBackendOptions,
-  type BlockfrostEraHistory,
 } from "../src/chain/blockfrost.ts";
 import {
   BLOCKFROST_URL_MISSING_MESSAGE,
@@ -754,6 +754,38 @@ describe("Blockfrost tx submit retries and error fixtures", () => {
     );
     expect(sleeps).toEqual([1, 2]);
     expect(delayedCalls).toBe(3);
+  });
+
+  test("retryOnBlockfrostError retries BlockfrostError only and rethrows deterministic errors", async () => {
+    let transientCalls = 0;
+    const value = await retryOnBlockfrostError(
+      { maxRetries: 2, baseDelayMs: 1, capDelayMs: 2 },
+      async () => {
+        transientCalls += 1;
+        if (transientCalls < 2) {
+          throw new APIBlockfrostError("BlockfrostError", { detail: "transient" });
+        }
+        return "ok";
+      },
+      { sleep: INSTANT_SLEEP, random: () => 0 },
+    );
+    expect(value).toBe("ok");
+    expect(transientCalls).toBe(2);
+
+    let deterministicCalls = 0;
+    const error = await captureAsyncError(() =>
+      retryOnBlockfrostError(
+        { maxRetries: 3, baseDelayMs: 1, capDelayMs: 2 },
+        async () => {
+          deterministicCalls += 1;
+          throw new APIBlockfrostError("DecodeError", { detail: "deterministic" });
+        },
+        { sleep: INSTANT_SLEEP, random: () => 0 },
+      ),
+    );
+    expect(error).toBeInstanceOf(APIBlockfrostError);
+    expect((error as APIBlockfrostError).code).toBe("DecodeError");
+    expect(deterministicCalls).toBe(1);
   });
 });
 
@@ -1553,5 +1585,57 @@ describe("Blockfrost smoke script named skip", () => {
     const stdout = proc.stdout.toString();
     expect(stdout).toContain("event=blockfrost_smoke");
     expect(stdout).toContain("reason=project_file_missing");
+  });
+
+  test("live smoke path works against a mock service with a project-id env (network from service)", async () => {
+    const mock = startMock((request) => {
+      if (request.path === "/api/v0/genesis") return ok(GENESIS_PREPROD_FIXTURE);
+      if (request.path === "/api/v0/blocks/latest") return ok(BLOCK_TIP_FIXTURE);
+      if (request.path === "/api/v0/epochs/latest/parameters") return ok(pparamsFixtureText());
+      if (request.path === `/api/v0/addresses/${encodeURIComponent(TEST_ADDRESS)}/utxos`) {
+        return ok(ADDRESS_PAGE_1);
+      }
+      return ok("{}", 404);
+    });
+    try {
+      const proc = Bun.spawn(["bash", "scripts/blockfrost-smoke.sh"], {
+        cwd: join(import.meta.dir, ".."),
+        env: {
+          ...process.env,
+          BLOCKFROST_PROJECT_FILE: "",
+          BLOCKFROST_PROJECT_ID: "preprod-smoke-key",
+          BLOCKFROST_URL: mock.url,
+          BLOCKFROST_TIMEOUT_MS: "5000",
+          BLOCKFROST_SMOKE_ADDRESS: TEST_ADDRESS,
+          BLOCKFROST_SMOKE_TX_CBOR: "",
+        },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const [stdout, stderr, exitCode] = await Promise.all([
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+        proc.exited,
+      ]);
+      expect(stderr).toBe("");
+      expect(exitCode).toBe(0);
+      expect(stdout).toContain("event=blockfrost_smoke");
+      expect(stdout).toContain("network_kind=Testnet");
+      expect(stdout).toContain("network_magic=1");
+      expect(stdout).toContain("slot=770844");
+      expect(stdout).toContain("protocol_major=11");
+      expect(stdout).toContain("address_utxos=2");
+      expect(stdout.trim().endsWith("event=blockfrost_smoke skip=false ok=true")).toBe(true);
+      const paths = mock.requests.map((request) => request.path);
+      expect(paths).toContain("/api/v0/genesis");
+      expect(paths).toContain("/api/v0/blocks/latest");
+      expect(paths).toContain("/api/v0/epochs/latest/parameters");
+      expect(paths).toContain(`/api/v0/addresses/${encodeURIComponent(TEST_ADDRESS)}/utxos`);
+      for (const request of mock.requests) {
+        expect(request.headers["project_id"]).toBe("preprod-smoke-key");
+      }
+    } finally {
+      mock.stop();
+    }
   });
 });
