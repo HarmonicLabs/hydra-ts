@@ -68,6 +68,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-02 · default · 33-network-auth-peers · gate 2c4c5128cea23fc8 · passed
 - 2027-01-02 · default · 34-api-http-routes · gate 6e5d0e97b968a1f9 · passed
 - 2027-01-02 · default · 35-api-ws-events · gate fa478611264d400d · passed
+- 2027-01-02 · default · 36-api-projections · gate 29b6c86692f6b83d · passed
 
 ## Dead ends
 
