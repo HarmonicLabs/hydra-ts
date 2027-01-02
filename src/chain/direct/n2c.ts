@@ -2606,7 +2606,7 @@ export async function runN2cSmoke(options: N2cSmokeOptions): Promise<N2cSmokeRes
         });
         await other.close();
       } catch (err) {
-        rejected = true;
+        rejected = err instanceof N2cHandshakeError;
         reason =
           err instanceof N2cHandshakeError
             ? err.reason
@@ -2620,7 +2620,7 @@ export async function runN2cSmoke(options: N2cSmokeOptions): Promise<N2cSmokeRes
         reason: reason ?? null,
         ok: rejected,
       });
-      if (!rejected) throw new N2cError("wrong_magic_accepted", `node accepted wrong network magic ${wrongMagic}`);
+      if (!rejected) throw new N2cError("wrong_magic_not_refused", `node did not refuse wrong network magic ${wrongMagic}`);
     }
 
     const version = client.version ?? 0;
