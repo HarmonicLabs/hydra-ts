@@ -88,6 +88,14 @@ import {
   type ApiEncoding,
 } from "./encoding.ts";
 import type { ApiJson } from "./encoding.ts";
+import {
+  projectCommits,
+  projectHead,
+  projectSeenSnapshot,
+  projectSnapshot,
+  projectSnapshotUtxo,
+} from "./projections.ts";
+import { handleDraftCommitUtxo } from "./commitDraft.ts";
 
 // ---------------------------------------------------------------------------
 // Public option / backend interfaces
@@ -649,105 +657,27 @@ function normalizeNodeConfigDoc(doc: unknown): unknown {
 async function handleCommit(
   options: HydraHttpApiOptions,
   reqEnc: ApiEncoding,
-  respEnc: ApiEncoding,
+  _respEnc: ApiEncoding,
   body: Uint8Array,
   log: (line: string) => void,
 ): Promise<RoutePayload> {
-  let parsedRequest: ParsedCommitRequest;
-  let rawRequest: unknown;
-  try {
-    if (reqEnc === "cbor") {
-      const decoded = decodeCommitRequestCbor(body);
-      parsedRequest = decodedCommitToParsed(decoded);
-      rawRequest = cbRequestToNormalized(decoded);
-    } else {
-      rawRequest = decodeJsonBytes(body, "commit");
-      parsedRequest = parseCommitRequestJson(rawRequest);
-    }
-  } catch (err) {
-    if (err instanceof ApiEncodingError || err instanceof InvalidCommitRequestError) {
-      return textPayload(400, err.message);
-    }
-    throw err;
-  }
-
-  const nodeState = await resolveNodeState(options);
-  const commitInfo =
-    options.getCommitInfo === undefined
-      ? defaultCommitInfo(nodeState)
-      : await options.getCommitInfo();
-  if (commitInfo.kind === "CannotCommit") {
-    return textPayload(400, "Head is not open");
-  }
-  const currentSnapshot = getConfirmedSnapshotOf(nodeState.headState);
-  if (currentSnapshot === null) {
-    return textPayload(400, "Head is not open");
-  }
-  const protocolParams = await resolveProtocolParameters(options);
-  const environment = resolveEnvironment(options.environment);
-  const nowMs = await resolveCurrentTimeMs(options);
-  const activationMs = BigInt(Math.round(environment.depositActivationSeconds * 1000));
-  const depositPeriodMs = BigInt(Math.round(environment.depositPeriodSeconds * 1000));
-  const deadlineMs = nowMs + activationMs + 2n * depositPeriodMs;
-  // Positive POSIX times: bigint division floors.
-  const deadlineSeconds = deadlineMs / 1000n;
-
-  const args: ApiDraftDepositArgs = {
-    request: parsedRequest,
-    rawRequest,
-    headId: commitInfo.headId,
-    currentSnapshot,
-    protocolParams,
-    environment,
-    deadlineMs,
-    deadlineSeconds,
-    changeAddress: parsedRequest.kind === "full" ? parsedRequest.changeAddress : null,
-  };
-
-  let draftResult: ApiDraftDepositResult | CommitDraftTx;
-  try {
-    if (options.draftDepositTx !== undefined) {
-      draftResult = await options.draftDepositTx(args);
-    } else {
-      const upperSlot = options.upperSlotForDeadline
-        ? options.upperSlotForDeadline(args.deadlineSeconds, nowMs)
-        : args.deadlineSeconds;
-      draftResult = buildCommitDraft({
-        network: environment.network,
-        protocolParams,
-        headId: headIdToHex(commitInfo.headId) as unknown as Parameters<typeof buildCommitDraft>[0]["headId"],
-        deadline: args.deadlineSeconds,
-        upperSlot,
-        request: normalizedRequestForBuilder(parsedRequest),
-        wallet: options.commitWallet,
-      });
-    }
-  } catch (err) {
-    if (err instanceof InvalidCommitRequestError) {
-      return textPayload(400, err.message);
-    }
-    const classified = classifyCommitError(err);
-    return postTxErrorPayload(classified.status, classified.value);
-  }
-
-  let materialized: { envelope: Record<string, unknown>; txBytes: Uint8Array };
-  try {
-    materialized = materializeDraftEnvelope(draftResult);
-  } catch (err) {
-    if (err instanceof ApiEncodingError) {
-      return postTxErrorPayload(500, { kind: "UnexpectedPostTxError", failureReason: err.message });
-    }
-    throw err;
-  }
-  const txId = typeof materialized.envelope.txId === "string" ? materialized.envelope.txId : "";
-  log(
-    `event=api_http_commit_draft head=${headIdToHex(commitInfo.headId)} deadline_ms=${deadlineMs.toString()} txid=${txId} kind=${parsedRequest.kind} ok=true`,
+  // Slice 36 canonical handler (Hydra.API.HTTPServer handleDraftCommitUtxo).
+  const result = await handleDraftCommitUtxo(
+    {
+      getNodeState: options.getNodeState,
+      getCommitInfo: options.getCommitInfo,
+      protocolParameters: options.protocolParameters,
+      environment: options.environment,
+      getCurrentTimeMs: options.getCurrentTimeMs,
+      draftDepositTx: options.draftDepositTx,
+      upperSlotForDeadline: options.upperSlotForDeadline,
+      commitWallet: options.commitWallet,
+      logger: log,
+    },
+    body,
+    reqEnc,
   );
-  return {
-    status: 200,
-    json: materialized.envelope as ApiJson,
-    cbor: encodeTxEnvelopeCbor(materialized.txBytes),
-  };
+  return { status: result.status, json: result.json as ApiJson, cbor: result.cbor };
 }
 
 async function handleRequest(
@@ -767,49 +697,27 @@ async function handleRequest(
   }
   if (method === "GET" && isPath(segments, ["head"])) {
     const nodeState = await resolveNodeState(options);
-    return {
-      status: 200,
-      json: apiHeadStateJson(nodeState.headState),
-      cbor: encodeHeadStateCbor(nodeState.headState),
-    };
+    return projectHead(nodeState);
   }
   if (method === "GET" && isPath(segments, ["snapshot"])) {
     const nodeState = await resolveNodeState(options);
-    const confirmed = getConfirmedSnapshotOf(nodeState.headState);
-    if (confirmed === null) return textPayload(404, "");
-    return {
-      status: 200,
-      json: apiConfirmedSnapshotJson(confirmed),
-      cbor: encodeConfirmedSnapshotCbor(confirmed),
-    };
+    return projectSnapshot(nodeState);
   }
   if (method === "GET" && isPath(segments, ["snapshot", "utxo"])) {
     const nodeState = await resolveNodeState(options);
-    const utxo = getSnapshotUtxoOf(nodeState.headState);
-    if (utxo === null) return textPayload(404, "");
-    return {
-      status: 200,
-      json: apiUtxoJson(utxo),
-      cbor: encodeUtxoCbor(utxo),
-    };
+    return projectSnapshotUtxo(nodeState);
   }
   if (method === "GET" && isPath(segments, ["snapshot", "last-seen"])) {
     const nodeState = await resolveNodeState(options);
-    const seen = getSeenSnapshotOf(nodeState.headState);
-    return {
-      status: 200,
-      json: apiSeenSnapshotJson(seen),
-      cbor: encodeSeenSnapshotCbor(seen),
-    };
+    return projectSeenSnapshot(nodeState);
   }
   if (method === "GET" && isPath(segments, ["commits"])) {
     const nodeState = await resolveNodeState(options);
-    const ids = await resolvePendingDepositIds(options, nodeState);
-    return {
-      status: 200,
-      json: ids.map((id) => bytesToHex(id)),
-      cbor: encodeTxIdListCbor(ids),
-    };
+    const ids =
+      options.getPendingDeposits === undefined
+        ? undefined
+        : await resolvePendingDepositIds(options, nodeState);
+    return projectCommits(nodeState, ids);
   }
   if (method === "GET" && isPath(segments, ["protocol-parameters"])) {
     const pp = await resolveProtocolParameters(options);

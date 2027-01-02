@@ -125,9 +125,9 @@ export function nodeHeadStatus(node: NodeState): HeadStatus {
   return headStatusOf(node.headState);
 }
 
-/** `headId` projection (Idle -> none; Finalized keeps the settled head id). */
+/** `headId` projection: Idle -> none, Finalized -> none (upstream getHeadId Nothing; new head may start). */
 export function headIdProjection(state: HeadState): HeadId | null {
-  return headIdOf(state);
+  return state.kind === "Finalized" ? null : headIdOf(state);
 }
 
 /** Re-exported `fanoutProgressMode` projection (Hydra.API.ServerOutput). */

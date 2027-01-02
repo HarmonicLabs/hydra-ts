@@ -102,7 +102,7 @@ function timeoutResult(tag: string, timeoutSeconds: number): ApiHandlerResult {
 }
 
 function formatTimeoutSeconds(seconds: number): string {
-  return Number.isInteger(seconds) ? seconds.toString() : seconds.toString();
+  return seconds.toString();
 }
 
 function describeStallReason(stallReason: "NoProgress" | "BacklogFull"): string {
@@ -278,10 +278,16 @@ export function classifyDraftCommitError(error: unknown): {
     };
   }
   if (error !== null && typeof error === "object") {
+    // Anything outside the four named 400 PostTxError constructors maps to 500
+    // (HTTPServer.hs badRequest only handles those; the rest is internalError).
     const obj = error as Record<string, unknown>;
-    if (typeof obj.kind === "string" || typeof obj.tag === "string") {
-      return { status: 400, value: obj };
-    }
+    const failureReason =
+      typeof obj.failureReason === "string"
+        ? obj.failureReason
+        : typeof obj.message === "string"
+          ? obj.message
+          : JSON.stringify(obj);
+    return { status: 500, value: { kind: "UnexpectedPostTxError", failureReason } };
   }
   const message = error instanceof Error ? error.message : String(error);
   return { status: 500, value: { kind: "UnexpectedPostTxError", failureReason: message } };
@@ -365,9 +371,20 @@ export async function handleDraftCommitUtxo(
     return textResult(400, "Head is not open");
   }
 
-  const protocolParams = await resolveProtocolParameters(options);
-  const environment = resolveEnvironment(options.environment);
-  const nowMs = await resolveCurrentTimeMs(options);
+  let protocolParams: ProtocolParameters;
+  let environment: ApiEnvironment;
+  let nowMs: bigint;
+  try {
+    protocolParams = await resolveProtocolParameters(options);
+    environment = resolveEnvironment(options.environment);
+    nowMs = await resolveCurrentTimeMs(options);
+  } catch (err) {
+    if (err instanceof ApiEncodingError) {
+      log(`event=api_commit_draft phase=invalid_input status=400 ok=false reason=${JSON.stringify(err.message)}`);
+      return textResult(400, err.message);
+    }
+    throw err;
+  }
   const activationMs = BigInt(Math.round(environment.depositActivationSeconds * 1000));
   const depositPeriodMs = BigInt(Math.round(environment.depositPeriodSeconds * 1000));
   const deadlineMs = nowMs + activationMs + 2n * depositPeriodMs;

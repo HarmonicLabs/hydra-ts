@@ -707,7 +707,11 @@ test("GET /snapshot and /snapshot/utxo return 404 when head never opened, otherw
   const utxoRes = await jsonResponse(openApp, "/snapshot/utxo");
   expect(utxoRes.status).toBe(200);
   expectValidSchema(utxoRes.json, "UTxO");
-  expect(utxoRes.json).toEqual(GOLDEN_SNAPSHOT_JSON.utxo);
+  // getSnapshotUtxo = utxo <> utxoToCommit (Hydra.API.ServerOutput).
+  expect(utxoRes.json).toEqual({
+    ...GOLDEN_SNAPSHOT_JSON.utxo,
+    ...(GOLDEN_SNAPSHOT_JSON.utxoToCommit ?? {}),
+  });
 });
 
 test("GET /snapshot CBOR returns canonical golden InitialSnapshot bytes for the first ConfirmedSnapshot vector", async () => {
@@ -961,7 +965,7 @@ test("POST /commit returns the golden draft Transaction response and passes dead
   expect(
     logs.some(
       (line) =>
-        line.includes("event=api_http_commit_draft") &&
+        line.includes("event=api_commit_draft") &&
         line.includes(`txid=${COMMIT_TXID}`) &&
         line.includes("ok=true"),
     ),

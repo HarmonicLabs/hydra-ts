@@ -456,7 +456,8 @@ describe("head projections", () => {
     };
     for (const sample of GOLDEN_HEADS) {
       expect(headStatusOf(sample)).toBe(expectedStatus[sample.kind]);
-      if (sample.kind === "Idle") {
+      if (sample.kind === "Idle" || sample.kind === "Finalized") {
+        // Upstream getHeadId returns Nothing for Idle and Finalized.
         expect(headIdProjection(sample)).toBeNull();
       } else {
         expect(headIdProjection(sample)!.toHex()).toBe(sample.state.headId.toHex());
