@@ -348,6 +348,27 @@ export async function retrying<T>(
   }
 }
 
+/** `retryOnBlockfrostError`: retry a whole action while it throws a retryable APIBlockfrostError. */
+export async function retryOnBlockfrostError<T>(
+  policy: RetryPolicy,
+  action: (attempt: number) => Promise<T>,
+  runtime: RetryRuntime = {},
+): Promise<T> {
+  const attempt = async (retries: number): Promise<{ ok: true; value: T } | { ok: false; error: APIBlockfrostError }> => {
+    try {
+      return { ok: true, value: await action(retries) };
+    } catch (error) {
+      if (error instanceof APIBlockfrostError && isRetryable(error)) {
+        return { ok: false, error };
+      }
+      throw error;
+    }
+  };
+  const result = await retrying(policy, (outcome) => !outcome.ok, attempt, runtime);
+  if (!result.ok) throw result.error;
+  return result.value;
+}
+
 // ---------------------------------------------------------------------------
 // Project loading (projectFromFileWithBaseUrl)
 // ---------------------------------------------------------------------------
@@ -767,8 +788,8 @@ export function parseBlockfrostGenesis(raw: unknown): BlockfrostGenesis {
   const maxLovelaceSupply = nonNegativeProviderInteger("_genesisMaxLovelaceSupply", maxLovelaceValue);
   const maxKesEvolutions = nonNegativeProviderInteger("_genesisMaxKesEvolutions", maxKesValue);
   const epochLength = nonNegativeProviderInteger("_genesisEpochLength", epochLengthValue);
-  const slotLengthSeconds = nonNegativeProviderInteger("slot length", slotLengthValue);
-  const systemStartPosixSeconds = nonNegativeProviderInteger("_genesisSystemStart", systemStartValue);
+  const slotLengthSeconds = readIntegerTolerant(slotLengthValue, "slot length");
+  const systemStartPosixSeconds = readIntegerTolerant(systemStartValue, "_genesisSystemStart");
   const securityParam = nonNegativeProviderInteger("security parameter", securityParamValue);
 
   if (securityParam === 0n) {
@@ -973,7 +994,7 @@ function readProtocolRationals(raw: JsonRecord): RationalFields {
 
 const V1_MODEL_MIN = 166;
 const V2_MODEL_MIN = 175;
-const V3_MODEL_MIN = 251;
+const V3_MODEL_MIN = 350;
 const INT64_MIN = -(2n ** 63n);
 const INT64_MAX = 2n ** 63n - 1n;
 
@@ -993,30 +1014,26 @@ function convertCostModelsRaw(value: unknown): Record<string, unknown> {
       throw providerFailureError(`cost model for ${scriptType} is not an integer list`);
     }
     let outKey: string;
-    let minLength: number;
+    let expectedLength: number;
     switch (scriptType) {
       case "PlutusV1":
         outKey = "PlutusV1";
-        minLength = V1_MODEL_MIN;
+        expectedLength = V1_MODEL_MIN;
         break;
       case "PlutusV2":
         outKey = "PlutusV2";
-        minLength = V2_MODEL_MIN;
+        expectedLength = V2_MODEL_MIN;
         break;
       case "PlutusV3":
         outKey = "PlutusV3";
-        minLength = V3_MODEL_MIN;
-        break;
-      case "PlutusV4":
-        outKey = "PlutusV4";
-        minLength = 1;
+        expectedLength = V3_MODEL_MIN;
         break;
       default:
         throw providerFailureError("unsupported cost-model language");
     }
-    if (modelRaw.length < minLength) {
+    if (modelRaw.length !== expectedLength) {
       throw providerFailureError(
-        `cost-model parameter is out of range: expected at least ${minLength} parameters, got ${modelRaw.length}`,
+        `cost model ${outKey} must have exactly ${expectedLength} parameters, got ${modelRaw.length}`,
       );
     }
     const parameters = modelRaw.map((entry) => {

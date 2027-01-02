@@ -6,6 +6,10 @@
 # address UTxO list, and optionally submits a signed tx CBOR + awaits inclusion
 # when BLOCKFROST_SMOKE_TX_CBOR (hex) is set.
 #
+# Environment note (observed 2027-01-02): Blockfrost's hosted preprod endpoint
+# (https://cardano-preprod.blockfrost.io) now answers HTTP 410 Gone ("The
+# Blockfrost Preprod API has been permanently discontinued"); pass BLOCKFROST_URL
+# to point at a live hosted network or a self-hosted blockfrost-backend-ryo URL.
 # Without a key env the script reports the named skip
 # `event=blockfrost_smoke skip=true ok=true reason=no_blockfrost_key` and exits
 # 0 (nothing to probe).
