@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** M
 **Depends on:** `After #02`
 
@@ -39,3 +39,5 @@ Must not touch: contracts/**, src/**.
 ## Decisions for the human
 
 If a vector class cannot be generated (e.g. docker pull fails), mark needs-decision with the exact missing input; never hand-write expected bytes.
+
+> review-reject 2026-12-31T09:07:52.269Z — Scope: clean. Only conformance/vectors/** (incl. generate.ts, README.md, SHA256SUMS), conformance/vectors.test.ts, docs/vectors.md and package.json change; plus MEMORY.md decision lines (repo convention). No src/** or contracts/** edits. Gate re-run: `harbor gate hydra-ts --repo .` PASS digest 670d83233201bfde; `bun run vectors:check` exit 0 (7 pass / 441 expects); `sha256sum -c conformance/vectors/SHA256SUMS` exit 0; `bun x tsc --noEmit` exit 0. Generator is reproducible (`bun conformance/vectors/generate.ts` rewrites zero diffs).; not retried until a human resets the status

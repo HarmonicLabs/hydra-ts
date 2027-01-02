@@ -1,0 +1,26 @@
+{
+  "catalogue": {
+    "crsScriptHash": "74be3f1cceed792db9fcb21101f8cfb61876853b8e61f5057cf7fc6d",
+    "crsScriptSize": 1515,
+    "depositScriptHash": "85653fecc2d185c67b90ad223021df0c5c170f20b91628c09e42be83",
+    "depositScriptSize": 1861,
+    "headScriptHash": "89b3a80b70c0978c01c6123c6b685cda7adb4540e3693e58c207480b",
+    "headScriptSize": 10427,
+    "mintingScriptHash": "6fc8b28cae7c8bc7e37e11af6cb0327e01a4196ceafa4970f03c9af4",
+    "mintingScriptSize": 3564
+  },
+  "class": "script-catalogue",
+  "hydra_node_version": "2.5.0-d72a30e6445006ad50510fc2a1a9358dc9cb163e",
+  "image": "ghcr.io/cardano-scaling/hydra-node:2.5.0",
+  "image_digest": "sha256:efa208bcefdc4dfcb786af50829db0cbbb138ff0127811eebc37494ce345d1be",
+  "image_revision": "d72a30e6445006ad50510fc2a1a9358dc9cb163e",
+  "image_vs_source_pin": "the 2.5.0 image was built from revision d72a30e6445006ad50510fc2a1a9358dc9cb163e; harvested test goldens are vendored at pinned source commit 343292628ec5f2b0c4306e108378cc46b906b525 -- the binary catalogue is an image-build oracle, not a source-tree oracle",
+  "method": "docker: ghcr.io/cardano-scaling/hydra-node:2.5.0 --hydra-script-catalogue",
+  "notes": [
+    "hydra-node --version prints 2.5.0-d72a30e6445006ad50510fc2a1a9358dc9cb163e",
+    "hydra-node --hydra-script-catalogue output is parsed, canonicalised and stored under 'catalogue'",
+    "the image catalogue mintingScriptHash differs from contracts mHead hash at the source pin; see docs/ref-harness.md"
+  ],
+  "schema": "hydra-ts/ref-harness/1",
+  "upstream_commit": "343292628ec5f2b0c4306e108378cc46b906b525"
+}
