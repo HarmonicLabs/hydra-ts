@@ -2,8 +2,8 @@
   "status": "active",
   "digest": "e01667e9b3103893",
   "created": "2026-12-30T23:05:00.376Z",
-  "updated": "2027-01-02T12:49:32.142Z",
-  "runs": 42,
+  "updated": "2027-01-02T13:46:49.335Z",
+  "runs": 43,
   "doneWhen": "gate green, full test suite + typecheck clean, conformance vectors match, and the e2e harness runs the full Head lifecycle with a Haskell hydra-node peer and across the L1 backend matrix. CHECK: harbor gate hydra-ts CHECK: bun x tsc --noEmit -p tsconfig.json CHECK: bun test CHECK: bun run vectors:check CHECK: bun run e2e:haskell CHECK: bun run e2e:l1-matrix",
   "title": "Standalone TypeScript (Bun) Hydra node, protocol 2.5.0, that opens, confirms, closes, contests, fans out and settles a Head as a drop-in peer of Haskell hydra-node, with L1 chain backends that work against cardano-node, Dingo and Gerolamo (Direct N2C) and any Blockfrost-compatible API, and the same JSON/WS client API."
 }
