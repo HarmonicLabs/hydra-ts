@@ -37,8 +37,8 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `Network/Etcd.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Network/Etcd.hs`
-- `CHANGELOG protocol v2 = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/CHANGELOG.md`
+- Network/Etcd.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Network/Etcd.hs
+- CHANGELOG protocol v2 = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/CHANGELOG.md
 
 ## Decisions for the human
 

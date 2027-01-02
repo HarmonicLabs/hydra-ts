@@ -37,9 +37,9 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `HTTPServer.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/HTTPServer.hs`
-- `api.yaml = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/json-schemas/api.yaml`
-- `WireFormat.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/WireFormat.hs`
+- HTTPServer.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/HTTPServer.hs
+- api.yaml = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/json-schemas/api.yaml
+- WireFormat.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/WireFormat.hs
 
 ## Loaded skills
 

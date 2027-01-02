@@ -36,8 +36,8 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `Projection.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/Projection.hs`
-- `HTTPServer.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/HTTPServer.hs`
+- Projection.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/Projection.hs
+- HTTPServer.hs = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/API/HTTPServer.hs
 
 ## Decisions for the human
 
