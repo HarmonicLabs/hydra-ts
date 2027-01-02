@@ -72,6 +72,7 @@ Sections: **Decisions** (chosen, with the reason), **Dead ends** (tried, failed,
 - 2027-01-02 · default · 37-chain-observation · gate 463f919a4b0fbe80 · passed
 - 2027-01-02 · default · 38-n2c-client · gate 41d7389d7f81bc51 · passed
 - 2027-01-02 · default · 39-direct-handlers · gate f9e9249d668275d6 · passed
+- 2027-01-02 · default · 40-tiny-wallet · gate 107b4a227f720860 · passed
 
 ## Dead ends
 
