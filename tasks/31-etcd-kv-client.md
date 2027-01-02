@@ -37,8 +37,8 @@ Must not touch: contracts/**, conformance/vectors/**.
 
 ## Research
 
-- `Network/Etcd.hs (watch/CAS sections) = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Network/Etcd.hs`
-- `etcd gateway docs = https://etcd.io/docs/v3.6/dev-guide/api_grpc_gateway/`
+- Network/Etcd.hs (watch/CAS sections) = https://raw.githubusercontent.com/cardano-scaling/hydra/343292628ec5f2b0c4306e108378cc46b906b525/hydra-node/src/Hydra/Network/Etcd.hs
+- etcd gateway docs = https://etcd.io/docs/v3.6/dev-guide/api_grpc_gateway/
 
 ## Decisions for the human
 
