@@ -1,0 +1,28 @@
+hydra-ts bundled etcd notice
+============================
+
+This repository bundles the etcd distributed key-value store executable
+(version 3.6.6, linux/amd64) so a hydra-node 2.5.0 compatible network
+(etcd v3, protocol version 2) can be started by the node itself without a
+system etcd installation. The `--use-system-etcd` flag opts out and uses
+the `etcd` executable found on PATH instead.
+
+Project: https://github.com/etcd-io/etcd
+Release: https://github.com/etcd-io/etcd/releases/tag/v3.6.6
+Binary:  etcd-v3.6.6-linux-amd64.tar.gz (linux/amd64 release tarball)
+License: Apache License, Version 2.0 — full text in ./LICENSE
+
+The upstream release README states: "etcd is under the Apache 2.0 license.
+See the LICENSE file for details." (etcd-io/etcd v3.6.6 README.md, License).
+
+Pinned sha256 (verified by scripts/fetch-etcd.sh --check and --fetch):
+  etcd-v3.6.6-linux-amd64.tar.gz
+    887afaa4a99f22d802ccdfbe65730a5e79aa5c9ce2c8799c67e9d804c50ecedb
+  etcd (extracted linux/amd64 executable, bundled as assets/etcd/etcd)
+    e3d7d2950b4efbebb7c585a5876c2dc7db4a0c4b8ed95939121be853e0c55a27
+  LICENSE (upstream github.com/etcd-io/etcd tag v3.6.6 LICENSE)
+    cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+
+The release tarball does not contain a LICENSE file; the license text in
+this directory is fetched from the upstream repository at tag v3.6.6 and
+hash-checked against the pinned value above.
