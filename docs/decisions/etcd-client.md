@@ -147,8 +147,8 @@ These were probed against the real binary and are encoded in the client:
 Commands run in the slice worktree:
 
 - `bun x tsc --noEmit -p tsconfig.json` → exit 0.
-- `bun test tests/etcdKv.test.ts` → 9 pass, 0 fail, 199 expect() calls,
-  ~22 s across one file:
+- `bun test tests/etcdKv.test.ts` → 9 pass, 0 fail, 203 expect() calls,
+  17–22 s across one file:
   - range/put prefix roundtrips against real local etcd (msg/msh, alive/alivf)
   - CAS put on mod_revision: create baseline 0, match, stale compare read-back
     dedupe without revision bump, missing-key fatal
@@ -160,4 +160,4 @@ Commands run in the slice worktree:
   - watch survives etcd child restart: stream breaks, reconnect attempts per
     policy (first delay 50 ms), new random HTTP gateway port resolved, resume
     from last-known revision, new puts delivered and old ones not replayed
-    (13.9 s test).
+    (8–14 s test).

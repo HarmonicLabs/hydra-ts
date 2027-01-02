@@ -689,9 +689,9 @@ describe("etcd gateway leases", () => {
         expect(kv!.lease).toBe(leaseId);
         expect(kv!.valueText).toBe("alive-host-a");
 
-        // Keep-alive every 400 ms for ~2 s: TTL is renewed, key survives past
-        // the original 2 s TTL.
-        for (let i = 0; i < 5; i++) {
+        // Keep-alive every 400 ms for ~2.8 s (well past the original 2 s TTL):
+        // each keepalive roundtrip renews the TTL, so the key survives.
+        for (let i = 0; i < 7; i++) {
           const keepAlive = await client.leaseKeepAlive(leaseId);
           expect(keepAlive.id).toBe(leaseId);
           expect(keepAlive.ttl).toBeGreaterThan(0n);
