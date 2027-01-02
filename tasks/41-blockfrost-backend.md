@@ -2,7 +2,7 @@
 
 > One slice = one branch = one PR.
 
-**Status:** ready
+**Status:** done
 **Size:** M
 **Depends on:** `After #28`
 
@@ -43,3 +43,5 @@ Must not touch: contracts/**, conformance/vectors/**.
 ## Decisions for the human
 
 None open — SPEC.md is the contract; raise needs-decision with evidence if anything contradicts it.
+
+> review-reject 2027-01-02T15:58:47.020Z — Correctness: `convertCostModelsRaw` requires exact model lengths 166/175/350, but protocol-11 parameters carry 332-entry PlutusV1/V2 models (and pv10 carries 297-entry V3); the repo's own protocol-11 fixture is 332/332/350, and `mapProtocolParametersJson` accepts >=166/175/251. I verified that parsing a 332-entry V1 response fails with `BlockfrostClientError DeserialiseError: cost model PlutusV1 must have exactly 166 parameters, got 332`. This breaks pparams parsing on live/current networks.; not retried until a human resets the status
